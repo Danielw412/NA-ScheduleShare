@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { setHomepageLayoutCache, useHomepageLayout } from '../../features/home/useHomepageLayout'
 import type { HomepageLayout } from '../../lib/domain'
-import { adminGetHomepageLayout, adminUpdateHomepageLayout } from '../../lib/supabase/data'
+import { adminGetHomepageLayout, adminUpdateHomepageLayout } from '../../lib/api/data'
 import { useToast } from '../ui/Toast'
 
 const options: Array<{ value: HomepageLayout; title: string; description: string; thumb: 'balanced' | 'bell' }> = [

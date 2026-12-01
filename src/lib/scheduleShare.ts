@@ -1,10 +1,10 @@
-import { supabase } from './supabase/client'
-import { recordShareButtonPressed } from './supabase/data'
+import { apiClient } from './api/client'
+import { recordShareButtonPressed } from './api/data'
 import type { AcademicTerm, DayType, ScheduleEnrollment } from './domain'
 
 export const scheduleShareTitle = 'My Schedule | NA ScheduleShare'
 
-const shareServiceBaseUrl = import.meta.env.VITE_SCHEDULE_SHARE_BASE_URL?.trim().replace(/\/$/, '')
+const shareServiceBaseUrl = (import.meta.env.VITE_SCHEDULE_SHARE_BASE_URL?.trim() || import.meta.env.VITE_API_URL?.trim())?.replace(/\/$/, '')
 const tokenPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export interface PublicScheduleRow {
@@ -88,17 +88,17 @@ export function publicRowsToEnrollments(rows: PublicScheduleRow[]): ScheduleEnro
 }
 
 export async function fetchPublicScheduleShare(token: string): Promise<PublicScheduleShare> {
-  if (!tokenPattern.test(token) || !supabase) return unavailableShare
-  const { data, error } = await supabase.rpc('get_public_schedule_share', { p_token: token })
+  if (!tokenPattern.test(token) || !apiClient) return unavailableShare
+  const { data, error } = await apiClient.rpc('get_public_schedule_share', { p_token: token }, { anonymous: true })
   if (error) throw error
   return parsePublicScheduleShare(data)
 }
 
 export async function createScheduleShareUrl(): Promise<string> {
-  if (!supabase) throw new Error('Sign in before sharing a schedule.')
+  if (!apiClient) throw new Error('Sign in before sharing a schedule.')
   if (!shareServiceBaseUrl) throw new Error('Schedule sharing is not configured yet.')
 
-  const { data, error } = await supabase.rpc('get_or_create_schedule_share')
+  const { data, error } = await apiClient.rpc('get_or_create_schedule_share')
   if (error) throw error
   void recordShareButtonPressed().catch(() => undefined)
 

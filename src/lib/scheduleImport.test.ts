@@ -10,10 +10,10 @@ const mocks = vi.hoisted(() => ({
   recordScheduleImportEvent: vi.fn(async () => undefined),
 }))
 
-vi.mock('./supabase/client', () => ({
-  supabase: { rpc: mocks.rpc },
+vi.mock('./api/client', () => ({
+  apiClient: { rpc: mocks.rpc },
 }))
-vi.mock('./supabase/data', () => ({
+vi.mock('./api/data', () => ({
   searchClasses: mocks.searchClasses,
   searchCourseNames: mocks.searchCourseNames,
   searchGuestClasses: mocks.searchGuestClasses,

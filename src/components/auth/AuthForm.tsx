@@ -1,5 +1,5 @@
 import { AlertCircle, MailCheck } from 'lucide-react'
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { rememberAuthDestination } from '../../lib/authDestination'
 import { BrandMark } from '../ui/BrandMark'
@@ -60,9 +60,15 @@ export function AuthForm({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // A failed Google sign-in or reset link is explained here once, then forgotten.
+  const [error, setError] = useState<string | null>(() => auth.authRedirectError ?? null)
   const [message, setMessage] = useState<string | null>(null)
   const text = copy[mode]
+  const { authRedirectError, dismissAuthRedirectError } = auth
+
+  useEffect(() => {
+    if (authRedirectError) dismissAuthRedirectError()
+  }, [authRedirectError, dismissAuthRedirectError])
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode)
@@ -120,7 +126,7 @@ export function AuthForm({
           <AlertCircle aria-hidden="true" />
           <p>
             Sign-in isn’t set up on this copy of the site. Copy <code>.env.example</code> to{' '}
-            <code>.env.local</code> and add the Supabase project URL and publishable key.
+            <code>.env.local</code> and set <code>VITE_API_URL</code> to the ScheduleShare API address.
           </p>
         </div>
       ) : null}

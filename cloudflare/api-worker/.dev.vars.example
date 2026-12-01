@@ -1,0 +1,11 @@
+# Copy to .dev.vars.staging for local Wrangler development.
+# Generate separate random local values for the three keys below.
+AUTH_HASH_KEY=
+SERVICE_API_KEY=
+MAINTENANCE_KEY=
+
+# Provider credentials for features you exercise locally.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GEMINI_API_KEY=
+RESEND_API_KEY=

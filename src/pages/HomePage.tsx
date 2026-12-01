@@ -17,7 +17,7 @@ import { clearAuthDestination, hasPendingAuthDestination, pendingAuthDestination
 import { daysFromToday, easternDateKey, formatEasternDayLabel, resolveBellNow, resolveNextClassTiming, SCHOOL_TIME_ZONE, type BellNow, type NextClassTiming } from '../lib/bellSchedule'
 import type { BellCampus, DayType, HomepageStatistic, ScheduleEnrollment } from '../lib/domain'
 import { PERIOD_NUMBERS } from '../lib/schedule'
-import { getHomepageStatistic } from '../lib/supabase/data'
+import { getHomepageStatistic } from '../lib/api/data'
 
 const TOTAL_SLOTS = PERIOD_NUMBERS.length * 2
 

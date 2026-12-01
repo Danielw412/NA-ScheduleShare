@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
-vi.mock('../../lib/supabase/data', () => ({
+vi.mock('../../lib/api/data', () => ({
   adminGetHomepageLayout: mocks.adminGetHomepageLayout,
   adminUpdateHomepageLayout: mocks.adminUpdateHomepageLayout,
   getHomepageLayout: mocks.getHomepageLayout,

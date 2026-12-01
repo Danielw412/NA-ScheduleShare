@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { useDialogAccessibility } from '../../hooks/useDialogAccessibility'
-import { clearAuthDestination, safeAuthDestination } from '../../lib/authDestination'
+import { clearAuthDestination, pendingAuthDestination, safeAuthDestination } from '../../lib/authDestination'
 import { AuthForm } from './AuthForm'
 
 interface GuestAccountPromptContextValue {
@@ -18,7 +18,7 @@ const GuestAccountPromptContext = createContext<GuestAccountPromptContextValue>(
 })
 
 export function GuestAccountPromptProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth()
+  const { authRedirectError, user } = useAuth()
   const navigate = useNavigate()
   const headingId = useId()
   const [prompt, setPrompt] = useState<{ open: boolean; next: string; mode: 'sign-in' | 'sign-up' }>({ open: false, next: '/schedule', mode: 'sign-up' })
@@ -27,6 +27,11 @@ export function GuestAccountPromptProvider({ children }: { children: ReactNode }
   const closeAccountPrompt = useCallback(() => setPrompt((current) => ({ ...current, open: false })), [])
   const value = useMemo(() => ({ openAccountPrompt, openSignInPrompt }), [openAccountPrompt, openSignInPrompt])
   const dialogRef = useDialogAccessibility(prompt.open && !user, closeAccountPrompt)
+
+  // A Google sign-in or password-reset link that failed returns here; reopen sign-in so the form can explain why.
+  useEffect(() => {
+    if (authRedirectError && !user) openSignInPrompt(pendingAuthDestination())
+  }, [authRedirectError, openSignInPrompt, user])
 
   useEffect(() => {
     if (!user || !prompt.open) return

@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_SUPABASE_URL?: string
-  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
+  /** The ScheduleShare API (Cloudflare Worker) base URL, e.g. https://schedule-api.naclubs.net. Unset runs local dev in demo mode. */
+  readonly VITE_API_URL?: string
   readonly VITE_ENABLE_DEMO_MODE?: string
   readonly VITE_SCHEDULE_SHARE_BASE_URL?: string
   /** Release identifier attached to error reports; CI sets it to the commit SHA. */

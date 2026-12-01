@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../components/auth/DiscoveryGate', () => ({ DiscoveryGate: ({ children }: { children: React.ReactNode }) => children }))
 vi.mock('../components/ui/ProfileAvatar', () => ({ ProfileAvatar: ({ fullName }: { fullName: string }) => <span aria-label={`${fullName} avatar`} /> }))
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: () => ({ isDemo: false, markStudentsVisited: mocks.markStudentsVisited }) }))
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   searchStudentDirectory: mocks.searchStudentDirectory,
   allowScheduleAccess: mocks.allowScheduleAccess,
   removeScheduleAccess: mocks.removeScheduleAccess,

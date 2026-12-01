@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { useNow } from '../../hooks/useNow'
 import { demoBellScheduleWindow, easternDateKey } from '../../lib/bellSchedule'
 import type { BellCampus, SchoolDayContext } from '../../lib/domain'
-import { getGuestBellScheduleWindow, getMyBellScheduleWindow } from '../../lib/supabase/data'
+import { getGuestBellScheduleWindow, getMyBellScheduleWindow } from '../../lib/api/data'
 
 export const BELL_WINDOW_DAYS = 21
 const GUEST_CAMPUS_KEY = 'scheduleshare.bell-campus'

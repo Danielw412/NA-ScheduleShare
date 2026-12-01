@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { AuthChangeEvent } from '@supabase/supabase-js'
 import { demoProfile } from '../../lib/demo-data'
 import { setUser as setObservabilityUser } from '../../lib/observability'
 import type { AccountState, Grade, PrivacySetting, Profile } from '../../lib/domain'
 import { authRedirectUrl } from '../../lib/authRedirect'
-import { demoModeEnabled, isSupabaseConfigured, supabase } from '../../lib/supabase/client'
-import { markUserActive, recordAuthenticatedEvent, recordAuthAttempt } from '../../lib/supabase/data'
+import { apiClient, demoModeEnabled, isApiConfigured, type ApiUser } from '../../lib/api/client'
+import { markUserActive } from '../../lib/api/data'
+import { authErrorCodeMessage, authErrorMessage } from './authErrors'
+import { useToast } from '../../components/ui/Toast'
 
 interface CurrentUser {
   id: string
@@ -33,6 +34,9 @@ interface AuthContextValue {
   isAdmin: boolean
   isDemo: boolean
   configurationMissing: boolean
+  /** Why the last Google sign-in or password-reset link failed, ready to show; null otherwise. */
+  authRedirectError: string | null
+  dismissAuthRedirectError: () => void
   signInWithGoogle: () => Promise<void>
   signInWithPassword: (email: string, password: string) => Promise<void>
   signUpWithPassword: (email: string, password: string) => Promise<void>
@@ -73,33 +77,22 @@ function toProfile(row: Record<string, unknown>): Profile {
   }
 }
 
-function isMissingAuthSession(error: unknown): boolean {
-  return error instanceof Error
-    && (error.name === 'AuthSessionMissingError' || error.message === 'Auth session missing!')
-}
-
-async function recordSignInOutcome(provider: 'google' | 'password'): Promise<void> {
-  if (!supabase) return
-  const { data } = await supabase.rpc('get_my_account_state')
-  const row = Array.isArray(data) ? data[0] : data
-  const suspended = Boolean(row && typeof row === 'object' && (row as Record<string, unknown>).suspended)
-  await recordAuthenticatedEvent(
-    suspended ? 'login_blocked_suspended' : 'login_succeeded',
-    suspended ? 'blocked' : 'succeeded',
-    { provider },
-  )
+function currentUserFrom(user: ApiUser | null | undefined): CurrentUser | null {
+  return user ? { id: user.id, email: user.email ?? null } : null
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { showToast } = useToast()
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [accountState, setAccountState] = useState<AccountState | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [authRedirectError, setAuthRedirectError] = useState<string | null>(null)
   const [avatarRevision, setAvatarRevision] = useState<number>()
   const hydrationGeneration = useRef(0)
-  const isDemo = !isSupabaseConfigured && demoModeEnabled
+  const isDemo = !isApiConfigured && demoModeEnabled
 
   const hydrateUser = useCallback(async (nextUser: CurrentUser | null) => {
     const generation = ++hydrationGeneration.current
@@ -109,14 +102,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAvatarRevision(undefined)
     setIsAdmin(false)
     setAccountState(null)
-    if (!nextUser || !supabase) {
+    // A password-reset session may only choose a new password; the app shows nothing else until then.
+    if (!nextUser || !apiClient || apiClient.auth.getSession()?.recovery) {
       setLoading(false)
       return
     }
 
     setLoading(true)
     try {
-      const { data: accountData, error: accountError } = await supabase.rpc('get_my_account_state')
+      const { data: accountData, error: accountError } = await apiClient.rpc('get_my_account_state')
       if (!isCurrent()) return
       if (accountError) throw accountError
       const accountRow = Array.isArray(accountData) ? accountData[0] : accountData
@@ -131,12 +125,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (nextAccount.suspended || nextAccount.deleted) return
 
       const [profileResult, adminResult] = await Promise.all([
-        supabase.from('profiles').select('id, full_name, grade, privacy_setting, onboarding_completed, students_visited_at, created_at, updated_at').eq('id', nextUser.id).single(),
-        supabase.rpc('is_current_user_admin'),
+        apiClient.rpc<Record<string, unknown> | null>('get_my_profile'),
+        apiClient.rpc('is_current_user_admin'),
       ])
       if (!isCurrent()) return
       if (profileResult.error) throw profileResult.error
-      setProfile(toProfile(profileResult.data as unknown as Record<string, unknown>))
+      setProfile(profileResult.data ? toProfile(profileResult.data) : null)
       setIsAdmin(Boolean(adminResult.data))
     } finally {
       if (isCurrent()) setLoading(false)
@@ -157,131 +151,107 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false)
       return
     }
-    if (!supabase) {
+    if (!apiClient) {
       setLoading(false)
       return
     }
 
+    const client = apiClient
     let active = true
     let authEventObserved = false
     const reportHydrationFailure = (error: unknown) => {
       if (import.meta.env.DEV) console.error('Could not load the authenticated user.', error)
     }
-    void supabase.auth.getUser().then(({ data, error }) => {
-      if (!active || authEventObserved) return
+    void Promise.all([client.auth.getUser(), client.auth.isPasswordRecovery()]).then(([{ data, error }, recovery]) => {
+      if (!active) return
+      // Both calls wait for a returning Google or password-reset redirect, so its outcome is known now.
+      const redirectError = client.auth.takeRedirectError()
+      if (redirectError) setAuthRedirectError(authErrorCodeMessage(redirectError))
+      if (authEventObserved) return
       if (error) {
-        if (isMissingAuthSession(error)) {
-          void hydrateUser(null)
-          return
-        }
         setLoading(false)
         reportHydrationFailure(error)
         return
       }
-      void hydrateUser(data.user ? { id: data.user.id, email: data.user.email ?? null } : null).catch(reportHydrationFailure)
+      if (recovery) setPasswordRecovery(true)
+      void hydrateUser(currentUserFrom(data)).catch(reportHydrationFailure)
     }, (error: unknown) => {
       if (!active || authEventObserved) return
       setLoading(false)
       reportHydrationFailure(error)
     })
-    const { data: listener } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session) => {
+    const unsubscribe = client.auth.onAuthStateChange((event, session) => {
       if (!active) return
-      // getUser() above verifies and hydrates the initial session. Ignoring the
-      // matching SDK event avoids running the account/profile/admin queries twice.
-      if (event === 'INITIAL_SESSION') return
       authEventObserved = true
-      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
-      if (event === 'SIGNED_IN' && window.sessionStorage.getItem('scheduleshare:oauth-sign-in') === 'pending') {
-        window.sessionStorage.removeItem('scheduleshare:oauth-sign-in')
-        void recordSignInOutcome('google').catch(() => undefined)
-      }
-      void hydrateUser(session?.user ? { id: session.user.id, email: session.user.email ?? null } : null).catch(reportHydrationFailure)
+      // Follows the session itself, so a full sign-in in another tab also ends the reset screen here.
+      setPasswordRecovery(event === 'PASSWORD_RECOVERY' || session?.recovery === true)
+      void hydrateUser(currentUserFrom(session?.user)).catch(reportHydrationFailure)
     })
     return () => {
       active = false
       hydrationGeneration.current += 1
-      listener.subscription.unsubscribe()
+      unsubscribe()
     }
   }, [hydrateUser, isDemo])
 
   useEffect(() => {
-    if (!user || accountState?.suspended || accountState?.deleted || isDemo) return
+    if (!user || passwordRecovery || accountState?.suspended || accountState?.deleted || isDemo) return
     void markUserActive().catch(() => undefined)
     const timer = window.setInterval(() => void markUserActive().catch(() => undefined), 10 * 60 * 1000)
     return () => window.clearInterval(timer)
-  }, [accountState?.deleted, accountState?.suspended, isDemo, user])
+  }, [accountState?.deleted, accountState?.suspended, isDemo, passwordRecovery, user])
+
+  const dismissAuthRedirectError = useCallback(() => setAuthRedirectError(null), [])
 
   const signInWithGoogle = useCallback(async () => {
-    if (!supabase) throw new Error('Supabase is not configured.')
-    const redirectTo = authRedirectUrl()
-    window.sessionStorage.setItem('scheduleshare:oauth-sign-in', 'pending')
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
-    if (error) {
-      window.sessionStorage.removeItem('scheduleshare:oauth-sign-in')
-      throw error
-    }
+    if (!apiClient) throw new Error('Sign-in isn’t set up on this copy of the site.')
+    setAuthRedirectError(null)
+    await apiClient.auth.signInWithGoogle(authRedirectUrl())
   }, [])
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
-    if (!supabase) throw new Error('Supabase is not configured.')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      const rateLimited = error.status === 429 || error.message.toLowerCase().includes('rate limit')
-      void recordAuthAttempt(rateLimited ? 'login_blocked_rate_limit' : 'login_failed', email, 'failed', rateLimited ? 'rate_limit' : 'invalid_credentials').catch(() => undefined)
-      throw error
-    }
-    void recordSignInOutcome('password').catch(() => undefined)
+    if (!apiClient) throw new Error('Sign-in isn’t set up on this copy of the site.')
+    const { error } = await apiClient.auth.signInWithPassword(email, password)
+    if (error) throw new Error(authErrorMessage(error))
   }, [])
 
   const signUpWithPassword = useCallback(async (email: string, password: string) => {
-    if (!supabase) throw new Error('Supabase is not configured.')
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: authRedirectUrl() },
-    })
-    if (error) throw error
+    if (!apiClient) throw new Error('Sign-in isn’t set up on this copy of the site.')
+    const { error } = await apiClient.auth.signUp(email, password)
+    if (error) throw new Error(authErrorMessage(error))
   }, [])
 
   const requestPasswordReset = useCallback(async (email: string) => {
-    if (!supabase) throw new Error('Supabase is not configured.')
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() })
-    if (error) {
-      void recordAuthAttempt('password_reset_failed', email, 'failed', error.status === 429 ? 'rate_limit' : 'provider_error').catch(() => undefined)
-      throw error
-    }
-    void recordAuthAttempt('password_reset_requested', email, 'requested').catch(() => undefined)
+    if (!apiClient) throw new Error('Sign-in isn’t set up on this copy of the site.')
+    const { error } = await apiClient.auth.requestPasswordReset(email, authRedirectUrl())
+    if (error) throw new Error(authErrorMessage(error))
   }, [])
 
   const updateRecoveredPassword = useCallback(async (password: string) => {
-    if (!supabase) throw new Error('Supabase is not configured.')
-    const { error } = await supabase.auth.updateUser({ password })
-    if (error) {
-      void recordAuthenticatedEvent('password_reset_failed', 'failed', { error_category: 'password_update_rejected' }).catch(() => undefined)
-      throw error
-    }
-    void recordAuthenticatedEvent('password_reset_completed', 'succeeded').catch(() => undefined)
+    if (!apiClient) throw new Error('Sign-in isn’t set up on this copy of the site.')
+    const { error } = await apiClient.auth.updatePassword(password)
+    if (error) throw new Error(authErrorMessage(error))
     setPasswordRecovery(false)
   }, [])
 
   const signOut = useCallback(async () => {
     if (isDemo) return
-    if (!supabase) return
-    void recordAuthenticatedEvent('logout_all_devices', 'succeeded').catch(() => undefined)
-    const { error } = await supabase.auth.signOut()
-    if (error) throw error
-  }, [isDemo])
+    if (!apiClient) return
+    const { error } = await apiClient.auth.signOut()
+    if (error) showToast('Sign-out could not be confirmed. Check your connection and try again.', 'error')
+  }, [isDemo, showToast])
 
   const completeOnboarding = useCallback(async (input: OnboardingInput) => {
     if (isDemo) {
       setProfile((current) => current ? { ...current, full_name: input.fullName, grade: input.grade, privacy_setting: input.privacySetting, onboarding_completed: true } : current)
       return
     }
-    if (!supabase || !user) throw new Error('You must be signed in.')
-    const { error } = await supabase
-      .from('profiles')
-      .update({ full_name: input.fullName, grade: input.grade, privacy_setting: input.privacySetting, onboarding_completed: true })
-      .eq('id', user.id)
+    if (!apiClient || !user) throw new Error('You must be signed in.')
+    const { error } = await apiClient.rpc('complete_onboarding', {
+      p_full_name: input.fullName,
+      p_grade: input.grade,
+      p_privacy_setting: input.privacySetting,
+    })
     if (error) {
       if (import.meta.env.DEV) console.error('Could not complete onboarding.', error)
       throw new Error(onboardingErrorMessage(error.code))
@@ -296,11 +266,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile((current) => current ? { ...current, full_name: fullName, privacy_setting: input.privacySetting } : current)
       return
     }
-    if (!supabase || !user) throw new Error('You must be signed in.')
-    const { error } = await supabase
-      .from('profiles')
-      .update({ full_name: fullName, privacy_setting: input.privacySetting })
-      .eq('id', user.id)
+    if (!apiClient || !user) throw new Error('You must be signed in.')
+    const { error } = await apiClient.rpc('update_my_profile', { p_full_name: fullName, p_privacy_setting: input.privacySetting })
     if (error) throw new Error(onboardingErrorMessage(error.code))
     await hydrateUser(user)
   }, [hydrateUser, isDemo, user])
@@ -318,14 +285,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile((current) => current ? { ...current, students_visited_at: visitedAt } : current)
       return
     }
-    if (!supabase || !user) throw new Error('You must be signed in.')
-    const { error } = await supabase
-      .from('profiles')
-      .update({ students_visited_at: visitedAt })
-      .eq('id', user.id)
-      .is('students_visited_at', null)
+    if (!apiClient || !user) throw new Error('You must be signed in.')
+    const { data, error } = await apiClient.rpc('mark_students_visited')
     if (error) throw error
-    setProfile((current) => current ? { ...current, students_visited_at: current.students_visited_at ?? visitedAt } : current)
+    // The server records the time; use it when returned, otherwise this approximation is only for display state.
+    const recordedAt = typeof data === 'string' ? data : visitedAt
+    setProfile((current) => current ? { ...current, students_visited_at: current.students_visited_at ?? recordedAt } : current)
   }, [isDemo, profile?.students_visited_at, user])
 
   // Error reports carry only the opaque account id — never a name or email.
@@ -342,7 +307,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     avatarRevision,
     isAdmin,
     isDemo,
-    configurationMissing: !isSupabaseConfigured && !isDemo,
+    configurationMissing: !isApiConfigured && !isDemo,
+    authRedirectError,
+    dismissAuthRedirectError,
     signInWithGoogle,
     signInWithPassword,
     signUpWithPassword,
@@ -354,7 +321,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     markStudentsVisited,
     refreshProfile,
     refreshAvatar,
-  }), [accountState, avatarRevision, completeOnboarding, isAdmin, isDemo, loading, markStudentsVisited, passwordRecovery, profile, refreshAvatar, refreshProfile, requestPasswordReset, signInWithGoogle, signInWithPassword, signOut, signUpWithPassword, updateProfile, updateRecoveredPassword, user])
+  }), [accountState, authRedirectError, avatarRevision, completeOnboarding, dismissAuthRedirectError, isAdmin, isDemo, loading, markStudentsVisited, passwordRecovery, profile, refreshAvatar, refreshProfile, requestPasswordReset, signInWithGoogle, signInWithPassword, signOut, signUpWithPassword, updateProfile, updateRecoveredPassword, user])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

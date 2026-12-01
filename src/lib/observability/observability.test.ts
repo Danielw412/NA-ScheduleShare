@@ -122,7 +122,7 @@ describe('capture', () => {
     expect(events.length).toBeLessThanOrEqual(60)
   })
 
-  it('describes Supabase error objects', () => {
+  it('describes plain error objects', () => {
     const { events, transport } = recordingTransport()
     initObservability({ release: 'r', environment: 'production', transports: [transport] })
     captureException({ message: 'permission denied', code: '42501' })
@@ -209,31 +209,31 @@ describe('Sentry scrubbers', () => {
     expect(event.breadcrumbs?.[0].data).toEqual({ from: 'https://x.test/#/share/[token]', to: 'https://x.test/#/' })
     expect(event.user).toEqual({ id: 'user-1' })
     expect(event.extra).toEqual({ full_name: '[redacted]' })
-    expect(scrubSentryBreadcrumb({ message: 'fetch https://x.test/rest/v1/rpc/f?apikey=abc' }).message).toBe('fetch https://x.test/rest/v1/rpc/f?apikey=[redacted]')
+    expect(scrubSentryBreadcrumb({ message: 'fetch https://x.test/rpc/f?apikey=abc' }).message).toBe('fetch https://x.test/rpc/f?apikey=[redacted]')
   })
 })
 
 describe('request instrumentation', () => {
-  it('records Supabase requests as breadcrumbs and reports server errors', async () => {
+  it('records API requests as breadcrumbs and reports server errors', async () => {
     const { events, transport } = recordingTransport()
     initObservability({ release: 'r', environment: 'production', transports: [transport] })
     const base = vi.fn(async (input: RequestInfo | URL) => new Response('{}', { status: String(input).includes('broken') ? 503 : 200 }))
     const instrumented = instrumentFetch(base as typeof fetch)
 
-    await instrumented('https://db.example/rest/v1/rpc/get_my_schedule?select=*', { method: 'POST' })
-    await instrumented('https://db.example/rest/v1/rpc/broken_rpc', { method: 'POST' })
+    await instrumented('https://api.example/rpc/get_my_schedule?select=*', { method: 'POST' })
+    await instrumented('https://api.example/rpc/broken_rpc', { method: 'POST' })
 
     expect(events).toHaveLength(1)
-    expect(events[0]).toMatchObject({ level: 'warning', message: 'Supabase /rest/v1/rpc/broken_rpc responded with 503', tags: { status: '503' } })
-    expect(events[0].breadcrumbs.map((crumb) => crumb.message)).toEqual(['POST /rest/v1/rpc/get_my_schedule', 'POST /rest/v1/rpc/broken_rpc'])
+    expect(events[0]).toMatchObject({ level: 'warning', message: 'API /rpc/broken_rpc responded with 503', tags: { status: '503' } })
+    expect(events[0].breadcrumbs.map((crumb) => crumb.message)).toEqual(['POST /rpc/get_my_schedule', 'POST /rpc/broken_rpc'])
   })
 
   it('does not observe its own issue reports', async () => {
     const { events, transport } = recordingTransport()
     initObservability({ release: 'r', environment: 'production', transports: [transport] })
     const base = vi.fn(async () => new Response('{}', { status: 500 }))
-    await instrumentFetch(base as typeof fetch)('https://db.example/rest/v1/rpc/report_app_issue', { method: 'POST' })
+    await instrumentFetch(base as typeof fetch)('https://api.example/rpc/report_app_issue', { method: 'POST' })
     expect(events).toHaveLength(0)
-    expect(requestOperation('https://db.example/storage/v1/object/profile-pictures/96200000-0000-4000-8000-000000000001/avatar')).toBe('/storage/v1/object/profile-pictures/:id/avatar')
+    expect(requestOperation('https://api.example/avatars/96200000-0000-4000-8000-000000000001?v=3')).toBe('/avatars/:id')
   })
 })

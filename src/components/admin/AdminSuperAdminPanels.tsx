@@ -1,7 +1,7 @@
 import { AlertCircle, ChevronLeft, ChevronRight, FileClock, RefreshCw, Trash2 } from 'lucide-react'
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { ActivitySummary, EventLogCategory, EventLogRecord, SiteResetPreview } from '../../lib/domain'
-import { superAdminAdd, superAdminDeleteLog, superAdminDeleteLogs, superAdminGetActivitySummary, superAdminGetSiteResetPreview, superAdminListLogsPage, superAdminResetSite } from '../../lib/supabase/data'
+import { superAdminAdd, superAdminDeleteLog, superAdminDeleteLogs, superAdminGetActivitySummary, superAdminGetSiteResetPreview, superAdminListLogsPage, superAdminResetSite } from '../../lib/api/data'
 import { EmptyState } from '../ui/EmptyState'
 import { useToast } from '../ui/Toast'
 import { useAdminDialogs } from './AdminDialogs'

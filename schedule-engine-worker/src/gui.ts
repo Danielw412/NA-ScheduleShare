@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { createPredictionReadyNotifier, smtpConfigured, smtpNotifierConfigFromEnvironment } from './notifier.js'
 import { maxCollateralChangesFromEnvironment } from './prediction-engine.js'
 import { createSchedulePolicyPredictionFunction } from './schedule-policy.js'
-import { createScheduleEngineStore } from './supabase-store.js'
+import { apiTimeoutFromEnvironment, createScheduleEngineStore } from './api-store.js'
 import type { ScheduleEngineStore } from './types.js'
 import { errorSummary, workerIssueEvent, type WorkerFailureReporter } from './observability.js'
 import { processFullQueue, processNextJob } from './worker.js'
@@ -122,8 +122,9 @@ export function startControlPanel(options: {
 }
 
 function main() {
-  const url = requiredEnvironment('SUPABASE_URL')
-  const store = createScheduleEngineStore(url, requiredEnvironment('SUPABASE_SERVICE_ROLE_KEY'))
+  const store = createScheduleEngineStore(requiredEnvironment('SCHEDULESHARE_API_URL'), requiredEnvironment('SCHEDULESHARE_SERVICE_KEY'), {
+    timeoutMs: apiTimeoutFromEnvironment(process.env.SCHEDULESHARE_API_TIMEOUT_MS),
+  })
   const workerId = process.env.SCHEDULE_ENGINE_WORKER_ID?.trim() || `laptop-${crypto.randomUUID()}`
   const maxCollateralChanges = maxCollateralChangesFromEnvironment(process.env.SCHEDULE_ENGINE_MAX_COLLATERAL_CHANGES)
   const smtpConfig = smtpNotifierConfigFromEnvironment()

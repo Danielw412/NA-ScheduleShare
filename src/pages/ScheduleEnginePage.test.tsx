@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../hooks/useSchedule', () => ({ useSchedule: mocks.useSchedule }))
 vi.mock('../hooks/useCourseNameSearch', () => ({ useCourseNameSearch: mocks.useCourseNameSearch }))
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   createScheduleEngineJob: mocks.createScheduleEngineJob,
   listScheduleEngineJobs: mocks.listScheduleEngineJobs,
   cancelScheduleEngineJob: mocks.cancelScheduleEngineJob,

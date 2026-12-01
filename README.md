@@ -40,7 +40,7 @@ Lunch and Study Hall use additional rules that are easy to miss:
 
 - Import one to three PNG, JPEG, or WebP PowerSchool screenshots, up to 10 MB each
 - Add images through file selection, drag-and-drop, or clipboard paste
-- Use the active Supabase `schedule-import` Edge Function and Google Gemini to extract classes, semesters, A/B days, periods, and teachers
+- Use the Cloudflare `schedule-import` route and Google Gemini to extract classes, semesters, A/B days, periods, and teachers
 - Resolve extracted names only against the approved course catalogue; the AI cannot create arbitrary course names
 - Automatically apply a clean, conflict-free import and open an editable review when any row is unresolved, incomplete, ambiguous, duplicated, or conflicting
 - Retry Gemini once in the same conversation when the first result leaves imported classes unresolved or incomplete, and report the retry only when it actually happened
@@ -90,7 +90,7 @@ Security, audit, import, and admin events are stored through protected database 
 
 ### Logging and issue tracking
 
-- Errors from the website, Edge Functions, and the Schedule Engine worker are grouped into issues in a first-party, rate-limited store, with regression detection and 30/90-day retention
+- Errors from the website, API routes, and the Schedule Engine worker are grouped into issues in a first-party, rate-limited store, with regression detection and 30/90-day retention
 - Administrators triage issues (resolve, ignore, reopen, delete), look one up from the error reference a student saw, and can pause new reports
 - Pages that crash show a recovery screen with an error reference instead of a blank page; stale tabs after a deploy get a one-tap reload
 - Reports never include names, emails, schedules, or tokens; the Sentry-compatible event shape makes enabling Sentry a small change
@@ -103,10 +103,10 @@ See [`docs/observability.md`](docs/observability.md).
 - TypeScript 6
 - Vite 8
 - React Router with a hash router for GitHub Pages compatibility
-- Supabase Auth and PostgreSQL
-- PostgreSQL Row Level Security and narrowly granted RPC functions
-- Supabase Edge Functions and Google Gemini for the active screenshot importer
-- Cloudflare Workers and `resvg` for secure share pages, social preview PNGs, and the legacy import endpoint
+- Cloudflare Workers for the API, Google sign-in, password recovery via Resend, Gemini screenshot import, bell sync, and public sharing
+- A SQLite-backed Durable Object for data, authorization, and atomic schedule changes
+- Cloudflare R2 for avatars and rendered share previews
+- A laptop-run Schedule Engine for predictions
 - GitHub Pages and GitHub Actions
 
 ## Project structure
@@ -118,19 +118,18 @@ src/components/schedule/           Schedule editor and screenshot import UI
 src/components/layout/             Navigation and access-request notifications
 src/features/auth/                 Authentication, recovery, profile, and account state
 src/hooks/                         Shared React hooks
-src/lib/                           Domain logic and Supabase calls
+src/lib/                           Domain logic and Cloudflare API client
 src/config/brand.ts                Site name, links, production URL, and logo settings
 src/styles/                        Design tokens (light and dark), primitives, shell, and per-feature CSS
 docs/design/system.md              Design system: principles, tokens, components, layout
 docs/observability.md              Logging, error capture, issue tracking, and enabling Sentry
 src/lib/observability/             Browser error capture, breadcrumbs, scrubbing, and transports
-supabase/migrations/               Database schema, RLS, indexes, RPCs, and policy changes
-supabase/functions/schedule-import Active Gemini screenshot importer
-supabase/functions/delete-account  Auth and account deletion function
-supabase/functions/site-reset      Protected super-admin reset function
-supabase/functions/bell-schedule-sync Google Docs/Gemini bell-calendar detector
-supabase/tests/database/           Database privacy and authorization tests
-cloudflare/schedule-import-worker/ Share Worker and legacy Cloudflare-AI importer
+cloudflare/api-worker/src/         Worker routes, auth, SQL migrations and domain functions
+cloudflare/api-worker/test/        API, privacy, Postgres parity and Workerd integration tests
+cloudflare/api-worker/tools/       Source export, conversion and verified import
+schedule-engine-worker/            Local prediction worker with service-key API access
+supabase/migrations/               Original Postgres schema used by parity tests
+
 docs/                              Deployment and design references
 ```
 
@@ -138,83 +137,22 @@ See [`AGENTS.md`](AGENTS.md) for concise instructions for coding agents and cont
 
 ## Local development
 
-### Requirements
+Use Node.js 24 and pnpm 11.7.0. Install dependencies with `pnpm install --frozen-lockfile`. To work on the UI with demo data, set `VITE_ENABLE_DEMO_MODE=true` in `.env.local` and run `pnpm dev`.
 
-- Node.js 22 or newer
-- pnpm 11.7.0
-- Docker Desktop for the local Supabase stack
+To use real local accounts and schedules, copy `cloudflare/api-worker/.dev.vars.example` to `cloudflare/api-worker/.dev.vars.staging`, set the local keys, and start `pnpm worker:dev`. Set `VITE_API_URL=http://localhost:8787` in `.env.local` and run `pnpm dev` in a second terminal. Open the local URL printed by Vite. The first database request creates the schema and seeds courses and bell definitions. Sign up to create a local student.
 
-### Setup
-
-```bash
-pnpm install
-cp .env.example .env.local
-pnpm supabase:start
-pnpm db:reset
-pnpm dev
-```
-
-Add the local Supabase values printed by `pnpm supabase:start` to `.env.local`:
-
-```dotenv
-VITE_SUPABASE_URL=http://127.0.0.1:54321
-VITE_SUPABASE_PUBLISHABLE_KEY=your-local-public-key
-VITE_SCHEDULE_SHARE_BASE_URL=http://127.0.0.1:8787
-VITE_ENABLE_DEMO_MODE=false
-```
-
-Open:
-
-```text
-http://127.0.0.1:5173/NA-ScheduleShare/
-```
-
-Local seed accounts use the password `ScheduleShare123!`:
-
-- `admin@scheduleshare.local`
-- `jordan@scheduleshare.local`
-- `alex@scheduleshare.local`
-
-For UI-only development without Supabase, set `VITE_ENABLE_DEMO_MODE=true` and leave the Supabase variables blank. Demo mode must remain disabled in production.
-
-Start `pnpm worker:dev` when testing schedule-share pages or images locally. The website's active screenshot importer does not use the Worker; it invokes the Supabase Edge Function.
-
-## Screenshot importer deployment
-
-Set `GEMINI_API_KEY` as a Supabase Function secret and deploy the active importer with:
-
-```bash
-supabase functions deploy schedule-import
-```
-
-The Edge Function validates requests, rate-limits guest use, sends images to Gemini, checks the structured response, and resolves it against the approved catalogue. New importer behavior belongs in `supabase/functions/schedule-import/`, not in the legacy Cloudflare importer.
-
-## Bell-schedule sync deployment
-
-The live bell (homepage, Bell schedule page, and the shell's always-visible indicator) uses browser-side timing with server-resolved bell and school-day data. Administrators manage authoritative bell times, calendar overrides, and newsletter detection in the **Bell schedules** tab.
-
-Follow [`docs/bell-schedule-sync-setup.md`](docs/bell-schedule-sync-setup.md) to make the newsletter anonymously viewable, configure its public Google Docs URL, store `BELL_SCHEDULE_SYNC_TOKEN` as an Edge Function secret, add the matching project URL/token to Supabase Vault, deploy the function, and verify a preview before enabling the daily run. No Google API key or OAuth credential is used.
+The Worker handles screenshot recognition and newsletter detection with Gemini. Administrators configure the newsletter under **Bell schedules**. [Bell sync setup](docs/bell-schedule-sync-setup.md)
 
 ## Common commands
 
-```bash
-pnpm dev                 # Start the frontend
-pnpm typecheck           # Check TypeScript
-pnpm lint                # Run ESLint
-pnpm test                # Run frontend tests
-pnpm test:function       # Test Supabase Edge Functions
-pnpm worker:typecheck    # Check Worker TypeScript
-pnpm test:worker         # Run Worker tests
-pnpm worker:dev          # Run the share Worker locally
-pnpm test:privacy        # Run local database privacy tests
-pnpm build               # Create the production build
-pnpm preview             # Preview the production build
-pnpm db:reset            # Rebuild the local database
-pnpm db:push             # Apply migrations to linked Supabase
-pnpm types:generate      # Regenerate database TypeScript types
-```
-
-`pnpm test:privacy` requires the local Supabase stack to be running.
+| Command | Purpose |
+| --- | --- |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` | Check the frontend, Schedule Engine types, lint rules and frontend tests |
+| `pnpm api:typecheck`, `pnpm test:api` | Check the Worker and migration tools, then test database parity, routes and local Workerd |
+| `pnpm test:privacy` | Run focused authentication, sharing, administration and schedule-access tests |
+| `pnpm test:schedule-engine` | Test the local prediction worker and its API client |
+| `pnpm build`, `pnpm preview` | Build and serve the production frontend |
+| `pnpm api:types` | Regenerate Worker binding types after a configuration change |
 
 ## Data and security model
 
@@ -230,26 +168,15 @@ Full-year enrollments appear in both semester views. Semester enrollments appear
 
 Removing a student's enrollment does not delete the shared class. Editing or deleting a shared class is an administrative operation because it can affect every enrolled student.
 
-Supabase Auth identifies the signed-in user. PostgreSQL RLS and security-definer RPC functions enforce privacy, permissions, suspension rules, special-course normalization, schedule conflicts, and administrative access. Frontend route guards control the interface but are not security boundaries.
+The Worker resolves the caller from a session or a server-side service key. Domain functions check permissions, suspension and schedule visibility in the same SQLite transaction as the operation. The browser receives the public API origin. Keep service and maintenance keys, OAuth secrets, Gemini and Resend credentials server-side.
 
-The browser receives only the public Supabase URL and publishable key. Service-role keys, Gemini keys, OAuth secrets, and other private credentials must never be placed in frontend code or `VITE_*` environment variables.
-
-Never edit a migration that has already been applied to production. Add a new ordered migration instead.
+Add a numbered Worker migration for schema changes. The Supabase SQL migrations are the reference used to compare the old and new implementations in tests.
 
 ## Deployment
 
-The frontend workflow is `.github/workflows/deploy.yml`. Pull requests run type checking, Worker type checking, linting, frontend tests, Edge Function tests, Worker tests, and a production build. Pushing to `main` runs the same validation and deploys GitHub Pages.
+The frontend and Worker have separate workflows. GitHub Pages builds on `main` after the frontend, API and prediction-worker checks pass. Set the Pages variable `VITE_API_URL` to the production API origin at cutover. The Worker workflow uses the production environment's `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets. It supports deploying with maintenance enabled for the import and reopening after verification.
 
-Required GitHub Actions secrets:
-
-```text
-VITE_SUPABASE_URL
-VITE_SUPABASE_PUBLISHABLE_KEY
-```
-
-The production share origin is configured as `https://schedule-api.naclubs.net`. The Gemini API key belongs in Supabase Function secrets, never in a frontend or GitHub Pages variable.
-
-GitHub Pages must use **GitHub Actions** as its deployment source. The Cloudflare share and legacy-import Worker uses the separate manually triggered workflow at `.github/workflows/deploy-worker.yml`.
+Use the cutover runbook to prepare production, freeze writes, transfer accounts and schedules, verify the import, switch the API domain, and roll back if needed. [API configuration](cloudflare/api-worker/README.md) · [Cutover runbook](docs/cloudflare-cutover.md)
 
 ## Brand changes
 

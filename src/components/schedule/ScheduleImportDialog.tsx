@@ -21,7 +21,7 @@ import {
   type ScheduleImportDeveloperDiagnostics,
   type ScheduleImportDeveloperOptions,
 } from '../../lib/scheduleImport'
-import { adminListScheduleImportModels, getScheduleImportUiSettings } from '../../lib/supabase/data'
+import { adminListScheduleImportModels, getScheduleImportUiSettings } from '../../lib/api/data'
 import { normalizeTeacherLastName } from '../../lib/teacher'
 import { Dialog } from '../ui/Dialog'
 import { MeetingSlotGrid } from './MeetingSlotGrid'

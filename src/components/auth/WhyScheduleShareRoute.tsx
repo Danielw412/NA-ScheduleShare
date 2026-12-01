@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider'
-import { getWhyScheduleShareEnabled } from '../../lib/supabase/data'
+import { getWhyScheduleShareEnabled } from '../../lib/api/data'
 import { LoadingScreen } from '../ui/LoadingScreen'
 
 export function WhyScheduleShareRoute({ children }: { children: ReactNode }) {

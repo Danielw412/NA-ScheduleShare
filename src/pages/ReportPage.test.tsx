@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: () => ({ isDemo: false }) }))
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   searchClasses: mocks.searchClasses,
   searchReportableUsers: mocks.searchReportableUsers,
   submitReport: mocks.submitReport,

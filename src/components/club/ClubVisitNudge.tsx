@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { brand } from '../../config/brand'
 import { useAuth } from '../../features/auth/AuthProvider'
-import { fetchSchedule, getClubPromptSettings } from '../../lib/supabase/data'
+import { fetchSchedule, getClubPromptSettings } from '../../lib/api/data'
 import { BrandMark } from '../ui/BrandMark'
 
 const NUDGE_KEY_PREFIX = 'scheduleshare:club-nudge:v1:'

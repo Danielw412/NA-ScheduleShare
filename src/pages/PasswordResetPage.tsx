@@ -44,6 +44,7 @@ export function PasswordResetPage() {
         <header className="account-standalone-header">
           <h1 id="password-reset-heading">Choose a new password</h1>
           <p>This reset link works once. When you save, you’ll go straight back to ScheduleShare, signed in.</p>
+          {auth.user?.email ? <p>Account: <strong>{auth.user.email}</strong></p> : null}
         </header>
         <div className="field">
           <label htmlFor={passwordId}>New password</label>

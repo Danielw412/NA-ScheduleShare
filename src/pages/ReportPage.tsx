@@ -8,7 +8,7 @@ import { useAuth } from '../features/auth/AuthProvider'
 import { demoEnrollments } from '../lib/demo-data'
 import type { AdminReportRecord, ClassSearchResult, MeetingSlot, ReportableUser } from '../lib/domain'
 import { compactMeetingSlotLabels } from '../lib/schedule'
-import { searchClasses, searchReportableUsers, submitReport } from '../lib/supabase/data'
+import { searchClasses, searchReportableUsers, submitReport } from '../lib/api/data'
 
 type ReportTargetType = 'none' | 'user' | 'class'
 

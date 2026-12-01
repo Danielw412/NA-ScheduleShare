@@ -2,13 +2,11 @@ import { Bell, Check, LoaderCircle, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ScheduleAccessNotification, ScheduleAccessNotifications } from '../../lib/domain'
 import {
-  announceScheduleAccessChanged,
   getScheduleAccessNotifications,
   markScheduleAccessNotificationsRead,
   respondScheduleAccessRequest,
   scheduleAccessChangedEvent,
-} from '../../lib/supabase/data'
-import { supabase } from '../../lib/supabase/client'
+} from '../../lib/api/data'
 import { ProfileAvatar } from '../ui/ProfileAvatar'
 
 const emptyNotifications: ScheduleAccessNotifications = { count: 0, notifications: [] }
@@ -30,6 +28,7 @@ export function ScheduleAccessNotifications({ userId, variant = 'icon' }: { user
   const bellRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLElement>(null)
   const requestVersion = useRef(0)
+  const lastUpdates = useRef<string | null>(null)
 
   const closeAndRestoreFocus = useCallback(() => {
     setOpen(false)
@@ -42,8 +41,13 @@ export function ScheduleAccessNotifications({ userId, variant = 'icon' }: { user
     try {
       const next = await getScheduleAccessNotifications()
       if (requestVersion.current !== version) return
+      const updates = JSON.stringify(next.notifications.filter((item) => item.kind === 'request_update')
+        .map((item) => [item.request_id, item.status, item.updated_at]))
+      const changed = lastUpdates.current !== null && lastUpdates.current !== updates
+      lastUpdates.current = updates
       setBundle(next)
       setError(null)
+      if (changed) window.dispatchEvent(new CustomEvent(scheduleAccessChangedEvent, { detail: 'notifications' }))
     } catch {
       if (requestVersion.current === version) setError('Notifications could not be loaded.')
     } finally {
@@ -54,28 +58,30 @@ export function ScheduleAccessNotifications({ userId, variant = 'icon' }: { user
   useEffect(() => {
     setBundle(emptyNotifications)
     setLoading(true)
+    lastUpdates.current = null
     void refresh()
 
-    const handleAccessChange = () => void refresh()
+    const handleAccessChange = (event: Event) => {
+      if (!(event instanceof CustomEvent && event.detail === 'notifications')) void refresh()
+    }
     const handleFocus = () => void refresh()
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') handleFocus()
+    }
+    // Requests from other students arrive by polling while the page is visible.
     const interval = window.setInterval(() => {
       if (document.visibilityState === 'visible') handleFocus()
     }, 5 * 60_000)
     window.addEventListener(scheduleAccessChangedEvent, handleAccessChange)
     window.addEventListener('focus', handleFocus)
-
-    const channel = supabase
-      ?.channel(`schedule-access-${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'schedule_access_requests', filter: `owner_id=eq.${userId}` }, announceScheduleAccessChanged)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'schedule_access_requests', filter: `requester_id=eq.${userId}` }, announceScheduleAccessChanged)
-      .subscribe()
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
       requestVersion.current += 1
       window.clearInterval(interval)
       window.removeEventListener(scheduleAccessChangedEvent, handleAccessChange)
       window.removeEventListener('focus', handleFocus)
-      if (channel && supabase) void supabase.removeChannel(channel)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [refresh, userId])
 

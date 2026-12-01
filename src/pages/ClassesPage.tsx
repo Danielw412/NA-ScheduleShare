@@ -14,7 +14,7 @@ import { useSchedule } from '../hooks/useSchedule'
 import { demoEnrollments } from '../lib/demo-data'
 import type { ClassMemberResult, ClassSearchResult, DayType, MeetingSlot, ScheduleEnrollment } from '../lib/domain'
 import { PERIOD_NUMBERS } from '../lib/schedule'
-import { getClassMembers, searchClasses, searchGuestClasses } from '../lib/supabase/data'
+import { getClassMembers, searchClasses, searchGuestClasses } from '../lib/api/data'
 
 const demoClasses: ClassSearchResult[] = demoEnrollments.map((enrollment, index) => ({ ...enrollment.class, score: 100 - index }))
 

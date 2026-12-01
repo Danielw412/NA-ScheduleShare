@@ -28,42 +28,13 @@ In GitHub, open **NA-ScheduleShare → Settings → Pages**:
 2. Save it and wait for the DNS check to pass.
 3. Enable **Enforce HTTPS** when GitHub makes the option available.
 
-## 3. Update hosted Supabase Auth URLs
+## 3. Configure the application and API domains
 
-In Supabase, open **NA ScheduleShare → Authentication → URL Configuration**:
+The Worker config sets `SITE_URL`, `API_ORIGIN`, and the allowed frontend origins and redirects. Register `https://schedule-api.naclubs.net/auth/google/callback` in the Google OAuth client. During the backend migration the API hostname already belongs to the old share Worker. Coordinate its transfer and the Pages deployment with the verified database import. [Cutover runbook](cloudflare-cutover.md)
 
-- Site URL: `https://schedule.naclubs.net/`
-- Add redirect URL: `https://schedule.naclubs.net/`
-- Keep `https://danielw412.github.io/NA-ScheduleShare/` temporarily during the transition.
-- Keep localhost redirect URLs used for local development.
+Set the GitHub Pages variable `VITE_API_URL=https://schedule-api.naclubs.net` when the production API is ready. The Pages build uses that origin for both API calls and public share links.
 
-No database migration is required.
-
-## 4. Deploy the Worker custom domain
-
-After Cloudflare shows the zone as Active, run from the repository root:
-
-```powershell
-pnpm install
-pnpm worker:typecheck
-pnpm test:worker
-pnpm worker:deploy
-```
-
-The `wrangler.toml` configuration creates the Worker custom domain `schedule-api.naclubs.net` and sets the frontend redirect target to `https://schedule.naclubs.net/`.
-
-Do not manually create a conflicting DNS record for `schedule-api`; Wrangler/Cloudflare creates the Worker custom-domain record.
-
-## 5. Merge and deploy the frontend
-
-Merge the custom-domain pull request into `main`. The normal GitHub Pages workflow uses relative asset paths so the legacy project URL can keep working during the cutover, and it uses:
-
-- `VITE_SCHEDULE_IMPORT_API_URL=https://schedule-api.naclubs.net/api/schedule-import`
-- `VITE_SCHEDULE_SHARE_BASE_URL=https://schedule-api.naclubs.net`
-
-The Supabase URL and publishable key remain GitHub Actions secrets.
-
-## 6. Verify
+## 4. Verify
 
 Check all of the following:
 

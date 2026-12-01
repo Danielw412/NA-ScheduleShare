@@ -1,17 +1,18 @@
+import type * as ApiClientModule from './api/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  getSession: vi.fn(),
   invoke: vi.fn(),
 }))
 
-vi.mock('./supabase/client', () => ({
-  supabase: {
-    auth: { getSession: mocks.getSession },
+vi.mock('./api/client', async (importOriginal) => ({
+  ...await importOriginal<typeof ApiClientModule>(),
+  apiClient: {
     functions: { invoke: mocks.invoke },
   },
 }))
 
+import { ApiError } from './api/client'
 import {
   submitScheduleScreenshots,
   type ScheduleImportDeveloperDiagnostics,
@@ -22,12 +23,11 @@ const result: ScheduleImportResult = { rows: [], warnings: [], image_count: 1 }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'verified-session-token' } }, error: null })
   mocks.invoke.mockResolvedValue({ data: result, error: null })
 })
 
-describe('Supabase Edge Function schedule importer client', () => {
-  it('invokes the authenticated schedule-import function without a Cloudflare endpoint', async () => {
+describe('schedule importer API client', () => {
+  it('invokes the authenticated schedule-import route', async () => {
     const file = new File(['image'], 'schedule.png', { type: 'image/png' })
     await expect(submitScheduleScreenshots([file])).resolves.toMatchObject(result)
     expect(mocks.invoke).toHaveBeenCalledWith('schedule-import', { body: expect.any(FormData) })
@@ -67,14 +67,20 @@ describe('Supabase Edge Function schedule importer client', () => {
     }
     mocks.invoke.mockResolvedValue({
       data: null,
-      error: {
-        context: Response.json({ error: 'ai_invalid_response', message: 'Invalid output.', developer }, { status: 502 }),
-      },
+      error: new ApiError(502, { error: 'ai_invalid_response', message: 'Invalid output.', developer }),
     })
     const promise = submitScheduleScreenshots([new File(['image'], 'schedule.png', { type: 'image/png' })], { enabled: true })
     await expect(promise).rejects.toMatchObject({
       message: 'Invalid output.',
       developer,
+    })
+  })
+
+  it('treats an unreachable server as a retryable service failure', async () => {
+    mocks.invoke.mockResolvedValue({ data: null, error: new ApiError(0, { code: 'network_error', message: 'Could not reach NA ScheduleShare.' }) })
+    await expect(submitScheduleScreenshots([new File(['image'], 'schedule.png', { type: 'image/png' })])).rejects.toMatchObject({
+      code: 'service_unreachable',
+      message: 'The schedule import service could not be reached. Your previews are still here so you can try again.',
     })
   })
 })

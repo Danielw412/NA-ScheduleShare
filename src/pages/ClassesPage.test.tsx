@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
 vi.mock('../hooks/useSchedule', () => ({ useSchedule: mocks.useSchedule }))
 vi.mock('../hooks/useClassSearch', () => ({ useClassSearch: mocks.useClassSearch }))
-vi.mock('../lib/supabase/data', () => ({ searchClasses: vi.fn(), searchGuestClasses: vi.fn(), getClassMembers: mocks.getClassMembers }))
+vi.mock('../lib/api/data', () => ({ searchClasses: vi.fn(), searchGuestClasses: vi.fn(), getClassMembers: mocks.getClassMembers }))
 
 const ownClass = {
   id: 'class-own',

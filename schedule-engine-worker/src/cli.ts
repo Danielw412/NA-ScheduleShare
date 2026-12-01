@@ -2,7 +2,7 @@ import { createPredictionReadyNotifier, smtpNotifierConfigFromEnvironment } from
 import { maxCollateralChangesFromEnvironment } from './prediction-engine.js'
 import { createSchedulePolicyPredictionFunction } from './schedule-policy.js'
 import { createWorkerLogger, errorSummary, workerIssueEvent, type WorkerFailureReporter } from './observability.js'
-import { createScheduleEngineStore } from './supabase-store.js'
+import { apiTimeoutFromEnvironment, createScheduleEngineStore } from './api-store.js'
 import { processFullQueue, processNextJob } from './worker.js'
 
 function requiredEnvironment(name: string): string {
@@ -14,10 +14,10 @@ function requiredEnvironment(name: string): string {
 async function main() {
   const mode = process.argv[2]
   if (mode !== '--once' && mode !== '--queue') throw new Error('Use --once to process one job or --queue to process the full queue.')
-  const url = requiredEnvironment('SUPABASE_URL')
-  const serviceRoleKey = requiredEnvironment('SUPABASE_SERVICE_ROLE_KEY')
+  const apiUrl = requiredEnvironment('SCHEDULESHARE_API_URL')
+  const serviceKey = requiredEnvironment('SCHEDULESHARE_SERVICE_KEY')
   const workerId = process.env.SCHEDULE_ENGINE_WORKER_ID?.trim() || `laptop-${crypto.randomUUID()}`
-  const store = createScheduleEngineStore(url, serviceRoleKey)
+  const store = createScheduleEngineStore(apiUrl, serviceKey, { timeoutMs: apiTimeoutFromEnvironment(process.env.SCHEDULESHARE_API_TIMEOUT_MS) })
   const maxCollateralChanges = maxCollateralChangesFromEnvironment(process.env.SCHEDULE_ENGINE_MAX_COLLATERAL_CHANGES)
   const predict = createSchedulePolicyPredictionFunction({
     maxCollateralChanges,

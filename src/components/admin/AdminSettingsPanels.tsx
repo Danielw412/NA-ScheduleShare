@@ -1,7 +1,7 @@
 import { AlertCircle, BrainCircuit, RefreshCw, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { AdminClubPromptSettings, GeminiThinkingLevel, HomepageActivityScope, HomepageStatisticKey, HomepageStatisticSettings, ScheduleImportDiagnosticLog, ScheduleImportModelRecord } from '../../lib/domain'
-import { adminDeleteScheduleImportDiagnostic, adminGetClubPromptSettings, adminGetHomepageStatisticSettings, adminListScheduleImportDiagnostics, adminListScheduleImportModels, adminUpdateClubPromptSettings, adminUpdateHomepageStatisticSettings, adminUpdateScheduleImportProgressDuration, adminUpdateScheduleImportRetrySetting, adminUpdateScheduleImportSettings, getHomepageStatistic, getScheduleImportUiSettings } from '../../lib/supabase/data'
+import { adminDeleteScheduleImportDiagnostic, adminGetClubPromptSettings, adminGetHomepageStatisticSettings, adminListScheduleImportDiagnostics, adminListScheduleImportModels, adminUpdateClubPromptSettings, adminUpdateHomepageStatisticSettings, adminUpdateScheduleImportProgressDuration, adminUpdateScheduleImportRetrySetting, adminUpdateScheduleImportSettings, getHomepageStatistic, getScheduleImportUiSettings } from '../../lib/api/data'
 import { useClubPrompt } from '../club/ClubPromptProvider'
 import { useToast } from '../ui/Toast'
 import { useAdminDialogs } from './AdminDialogs'
@@ -110,7 +110,7 @@ export function HomepageStatisticPanel({ isDemo }: { isDemo: boolean }) {
         {error ? <p className="form-error" role="alert"><AlertCircle aria-hidden="true" />{error}</p> : null}
         <div className="form-actions">
           <button className="button button-primary" disabled={saving || isDemo}>{saving ? 'Saving…' : 'Save homepage settings'}</button>
-          {isDemo ? <span className="field-help">Connect Supabase to save or preview real statistics.</span> : null}
+          {isDemo ? <span className="field-help">Connect the ScheduleShare API to save or preview real statistics.</span> : null}
         </div>
       </form>}
     </section>
@@ -191,7 +191,7 @@ export function ClubPromptPanel({ isDemo }: { isDemo: boolean }) {
         {error ? <p className="form-error" role="alert"><AlertCircle aria-hidden="true" />{error}</p> : null}
         <div className="form-actions">
           <button className="button button-primary" disabled={saving || isDemo}>{saving ? 'Saving…' : 'Save invitation settings'}</button>
-          {isDemo ? <span className="field-help">Connect Supabase to save club invitation settings.</span> : null}
+          {isDemo ? <span className="field-help">Connect the ScheduleShare API to save club invitation settings.</span> : null}
         </div>
       </form>}
     </section>

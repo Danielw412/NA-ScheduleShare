@@ -11,7 +11,7 @@ import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
 import type { PrivacySetting } from '../lib/domain'
 import { deleteOwnAccount, removeProfilePicture, uploadProfilePicture } from '../lib/profile'
-import { recordAuthenticatedEvent } from '../lib/supabase/data'
+import { recordAuthenticatedEvent } from '../lib/api/data'
 import { setThemePreference, storedThemePreference, type ThemePreference } from '../lib/theme'
 
 const themeOptions: { value: ThemePreference; label: ReactNode }[] = [
@@ -94,7 +94,7 @@ export function ProfilePage() {
     setPictureAction('upload')
     setPictureError(null)
     try {
-      await uploadProfilePicture(auth.user!.id, file)
+      await uploadProfilePicture(file)
       auth.refreshAvatar()
       await recordAuthenticatedEvent('profile_picture_changed', 'succeeded').catch(() => undefined)
       await auth.refreshProfile()
@@ -112,7 +112,7 @@ export function ProfilePage() {
     setPictureAction('remove')
     setPictureError(null)
     try {
-      await removeProfilePicture(auth.user!.id)
+      await removeProfilePicture()
       auth.refreshAvatar()
       await recordAuthenticatedEvent('profile_picture_removed', 'succeeded').catch(() => undefined)
       await auth.refreshProfile()

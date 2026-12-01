@@ -22,7 +22,7 @@ import {
   scheduleCoverageIssues,
   type ScheduleCoverageIssue,
 } from '../lib/scheduleEngineRules'
-import { applyScheduleEnginePrediction, cancelScheduleEngineJob, createScheduleEngineJob, listScheduleEngineJobs } from '../lib/supabase/data'
+import { applyScheduleEnginePrediction, cancelScheduleEngineJob, createScheduleEngineJob, listScheduleEngineJobs } from '../lib/api/data'
 
 const MAX_REPLACEMENTS = 3
 const MAX_ACTIVE_REQUESTS = 5

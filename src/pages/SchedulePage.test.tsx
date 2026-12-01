@@ -36,7 +36,7 @@ vi.mock('../lib/bellSchedule', async (importOriginal) => {
   const actual = await importOriginal<typeof BellScheduleModule>()
   return { ...actual, resolveBellNow: mocks.resolveBellNow }
 })
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   clearSchedule: mocks.clearSchedule,
   removeEnrollment: mocks.removeEnrollment,
   searchClasses: vi.fn(),
@@ -833,7 +833,7 @@ describe('SchedulePage onboarding', () => {
 
 describe('SchedulePage touch targets', () => {
   it('gives compact callout and notice buttons a 44px target on phones and touch screens', () => {
-    expect(styles).toContain('@media (max-width: 639px), (pointer: coarse) {\n  .schedule-callout-actions .button,')
+    expect(styles.replaceAll('\r\n', '\n')).toContain('@media (max-width: 639px), (pointer: coarse) {\n  .schedule-callout-actions .button,')
     expect(getCssDeclarations(styles, '.schedule-callout-actions .button, .schedule-error .button, .schedule-conflict-actions .button')).toMatchObject({ 'min-height': '44px' })
   })
 })

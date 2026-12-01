@@ -1,8 +1,7 @@
 import type { AcademicTerm, ClassSearchResult, CourseNameSearchResult, CourseTermPolicy, Grade, MeetingSlot, ScheduleEnrollment } from './domain'
 import { formatMeetingSlotSummary, hasMultiplePeriodsOnAnyDay, meetingSlotsForDay, sortMeetingSlots, validateMeetingSlots } from './schedule'
-import { recordAuthenticatedEvent, recordScheduleImportEvent, searchClasses, searchCourseNames, searchGuestClasses } from './supabase/data'
-import { supabase } from './supabase/client'
-import type { Json } from './supabase/database.types'
+import { recordAuthenticatedEvent, recordScheduleImportEvent, searchClasses, searchCourseNames, searchGuestClasses } from './api/data'
+import { apiClient } from './api/client'
 import { normalizeTeacherLastName, teacherLastNameError } from './teacher'
 
 export type ImportTerm = AcademicTerm | 'unknown'
@@ -147,7 +146,7 @@ export async function submitScheduleScreenshots(
   developerOptions: ScheduleImportDeveloperOptions = { enabled: false },
 ): Promise<ScheduleImportResult> {
   validateScheduleImageCount(files.length)
-  if (!supabase) throw new Error('Schedule importing is not configured.')
+  if (!apiClient) throw new Error('Schedule importing is not configured.')
   const importId = crypto.randomUUID()
   const startedAt = performance.now()
   const formData = new FormData()
@@ -160,13 +159,11 @@ export async function submitScheduleScreenshots(
   void recordScheduleImportEvent('schedule_import_started', importId, 'started', { image_count: files.length }).catch(() => undefined)
 
   try {
-    const result = await supabase.functions.invoke('schedule-import', { body: formData })
+    const result = await apiClient.functions.invoke('schedule-import', { body: formData })
     if (result.error) {
-      const context = (result.error as unknown as { context?: unknown }).context
-      const response = context instanceof Response ? context : null
-      const errorBody = response
-        ? await response.clone().json().catch(() => ({})) as ScheduleImportErrorBody
-        : {}
+      // No response at all: handled below as an unreachable service.
+      if (result.error.status === 0) throw result.error
+      const errorBody = result.error.body as ScheduleImportErrorBody
       const code = errorBody.error ?? 'schedule_import_failure'
       const eventType = code === 'rate_limit_exceeded'
         ? 'schedule_import_rate_limited'
@@ -182,7 +179,7 @@ export async function submitScheduleScreenshots(
         image_count: files.length,
       }).catch(() => undefined)
       throw new ScheduleImportRequestError(
-        errorBody.message || importErrorMessage(errorBody.error, response?.status ?? 0),
+        errorBody.message || importErrorMessage(errorBody.error, result.error.status),
         errorBody.developer,
         code,
         errorBody.import_id ?? importId,
@@ -386,9 +383,9 @@ export function collapseMatchingLunchRows(rows: EditableScheduleImportRow[]): Ed
   return collapsed
 }
 
-function scheduleReplacementErrorMessage(error: { message?: string; details?: string; hint?: string }): string {
+function scheduleReplacementErrorMessage(error: { message?: string; details?: string | null; hint?: string | null }): string {
   const message = [error.message, error.details, error.hint].filter(Boolean).join(' ')
-  if (message.includes('PGRST202') || message.toLowerCase().includes('could not find the function')) return 'Schedule replacement is not available yet. An administrator must apply the latest database migration.'
+  if (message.toLowerCase().includes('could not find the function')) return 'Schedule replacement is not available yet. An administrator must apply the latest database migration.'
   if (message.includes('import_schedule_conflict')) return 'The imported classes conflict with each other. Review their terms and meeting slots.'
   if (message.includes('import_existing_class_mismatch')) return 'An existing class changed while you were reviewing. Review the class action and try again.'
   if (message.includes('duplicate_import_class')) return 'The imported schedule includes the same class more than once.'
@@ -397,7 +394,7 @@ function scheduleReplacementErrorMessage(error: { message?: string; details?: st
 }
 
 export async function confirmScheduleImport(rows: EditableScheduleImportRow[]): Promise<{ added: number; removed: number }> {
-  if (!supabase) throw new Error('Sign in before replacing your schedule.')
+  if (!apiClient) throw new Error('Sign in before replacing your schedule.')
   const includedRows = rows.filter((row) => row.include)
   if (includedRows.length === 0) throw new Error('Select at least one class before replacing your schedule.')
 
@@ -418,8 +415,8 @@ export async function confirmScheduleImport(rows: EditableScheduleImportRow[]): 
   })
 
   const importId = rows.find((row) => row.import_id)?.import_id
-  const { data, error } = await supabase.rpc('replace_schedule_from_import', {
-    p_rows: replacementRows as unknown as Json,
+  const { data, error } = await apiClient.rpc('replace_schedule_from_import', {
+    p_rows: replacementRows,
   })
   if (error) {
     if (importId && error.message.includes('import_schedule_conflict')) {

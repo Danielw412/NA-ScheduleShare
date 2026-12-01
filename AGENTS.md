@@ -2,7 +2,7 @@
 
 ## What this repo is
 
-NA ScheduleShare is a React + TypeScript + Vite frontend on GitHub Pages, backed by Supabase Auth/Postgres/RLS/RPCs. It also has a Supabase Gemini screenshot importer, a Cloudflare Worker for public share pages/images plus a legacy importer, and a separate laptop-run Schedule Engine worker.
+NA ScheduleShare is a React + TypeScript + Vite frontend on GitHub Pages with a Cloudflare Worker API, a SQLite-backed Durable Object and an R2 bucket. A separate media Durable Object parses screenshots and renders preview images. A separate laptop-run Schedule Engine processes prediction jobs.
 
 Start here instead of scanning the whole repo. For normal changes, find the exact page/component/function/RPC named below, read it plus its direct dependencies and nearby tests, then make the smallest safe patch.
 
@@ -22,9 +22,9 @@ Start here instead of scanning the whole repo. For normal changes, find the exac
 - Core schedule/slot/conflict helpers: `src/lib/schedule.ts`
 - Shared app/domain types: `src/lib/domain.ts`
 - Teacher normalization/validation: `src/lib/teacher.ts`
-- Almost all browser -> Supabase reads/writes/RPC calls: `src/lib/supabase/data.ts`
-- Supabase client setup: `src/lib/supabase/client.ts`
-- Generated DB types: `src/lib/supabase/database.types.ts` — regenerate with `pnpm types:generate`; do not hand-edit
+- Browser reads, writes and RPC calls: `src/lib/api/data.ts`
+- API client and browser session handling: `src/lib/api/client.ts`
+- Generated Worker bindings: `cloudflare/api-worker/worker-configuration.d.ts`. Regenerate with `pnpm api:types`.
 - Brand/site URLs/logo config: `src/config/brand.ts`
 - Design system (read before UI work): `docs/design/system.md`
 - CSS entry: `src/styles/index.css` → `tokens.css` (light/dark tokens), `base.css`, `components.css` (shared primitives), `shell.css` (sidebar, top bar, tab bar, live bell), `features/<area>.css` (one file per feature area)
@@ -32,7 +32,7 @@ Start here instead of scanning the whole repo. For normal changes, find the exac
 - Live bell data for the whole app: `src/features/bell/BellScheduleProvider.tsx` (`useBellSchedule`), `src/hooks/useNow.ts`; bell UI in `src/components/bell/`
 - Homepage layout setting (admin-selected `balanced` / `bell_schedule`): `src/features/home/useHomepageLayout.ts`, admin control `src/components/admin/HomepageLayoutPanel.tsx`
 - Logging, error capture, and issue tracking: `src/lib/observability/` (use `createLogger(scope)`; never log names, emails, schedules, or tokens), error boundaries in `src/components/errors/`, admin triage in `src/components/admin/IssuesPanel.tsx`. Full guide: `docs/observability.md`
-- Demo-mode fixtures: `src/lib/demo-data.ts` (local dev runs in demo mode without Supabase env; add `?demo=guest` before the `#` to preview the signed-out experience)
+- Demo-mode fixtures: `src/lib/demo-data.ts` (local dev runs in demo mode without an API URL; add `?demo=guest` before the `#` to preview the signed-out experience)
 
 ### Main pages
 
@@ -48,24 +48,23 @@ Start here instead of scanning the whole repo. For normal changes, find the exac
 - Reports: `src/pages/ReportPage.tsx`
 - Public React share view: `src/pages/SharedSchedulePage.tsx`
 
-### Supabase / database
+### Cloudflare API and database
 
-- Schema, RLS, policies, triggers, indexes, RPCs: `supabase/migrations/`
-- Database authorization/integrity tests: `supabase/tests/database/`
-- Local Supabase config: `supabase/config.toml`
-- Active Gemini importer: `supabase/functions/schedule-import/`
-- Account deletion Edge Function: `supabase/functions/delete-account/`
-- Protected site reset Edge Function: `supabase/functions/site-reset/`
-
-Never edit a migration already applied to production. Add a new timestamped migration. When changing a table/RPC/policy, search later migrations for the same object before assuming an older migration is still the current definition.
+- Worker router and configuration: `cloudflare/api-worker/src/index.ts`, `cloudflare/api-worker/wrangler.toml`.
+- Auth and protected route families: `cloudflare/api-worker/src/auth/`, `cloudflare/api-worker/src/routes/`.
+- Durable Object and transaction entry points: `src/do/database.ts`, `src/backend.ts` under the Worker.
+- Schema and seed: `cloudflare/api-worker/src/db/migrations/`. Add a numbered migration for a deployed schema.
+- Authorization, domain RPCs and integrity rules: `cloudflare/api-worker/src/core/`, `src/domain/`, `src/tables/`.
+- Data transfer: `cloudflare/api-worker/tools/migrate/` and `docs/cloudflare-cutover.md`.
+- Parity tests apply the original `supabase/migrations/` to embedded Postgres. Preserve that reference.
 
 ### Schedule Engine worker
 
-The website only queues/reads jobs. Actual prediction runs in `schedule-engine-worker/` using the Supabase service-role key on the operator's machine.
+The website only queues/reads jobs. Actual prediction runs in `schedule-engine-worker/` using the Cloudflare service API key on the operator's machine.
 
 - Worker overview/setup: `schedule-engine-worker/README.md`
 - Queue lifecycle / processing: `schedule-engine-worker/src/worker.ts`
-- Supabase worker RPC adapter: `schedule-engine-worker/src/supabase-store.ts`
+- Worker RPC adapter: `schedule-engine-worker/src/api-store.ts`
 - Core search algorithm: `schedule-engine-worker/src/prediction-engine.ts`
 - Final completeness/credit/special-course policy layer: `schedule-engine-worker/src/schedule-policy.ts`
 - Shared worker types: `schedule-engine-worker/src/types.ts`
@@ -75,21 +74,9 @@ The website only queues/reads jobs. Actual prediction runs in `schedule-engine-w
 
 Frontend Schedule Engine prechecks live in `src/lib/scheduleEngineRules.ts`; worker-side enforcement lives in `schedule-engine-worker/src/schedule-policy.ts`. If changing credit, completeness, Study Hall, Lunch, or replacement rules, inspect and usually update both sides plus their tests.
 
-### Sharing / Cloudflare
+### Sharing and import
 
-`cloudflare/schedule-import-worker/` has two responsibilities:
-
-1. Current public share HTML + 1200x630 preview PNGs.
-2. The old Cloudflare-AI screenshot importer kept for backward compatibility.
-
-- Worker entry/router: `cloudflare/schedule-import-worker/src/entry.ts`
-- Legacy importer: `cloudflare/schedule-import-worker/src/index.ts`
-- Share HTML/image logic: `cloudflare/schedule-import-worker/src/share.ts`
-- Bounded HTTP helpers: `cloudflare/schedule-import-worker/src/http.ts`
-- Worker config: `cloudflare/schedule-import-worker/wrangler.toml`
-- Tests: `cloudflare/schedule-import-worker/test/`
-
-New screenshot-import behavior belongs in the Supabase `schedule-import` Edge Function, not the legacy Cloudflare importer.
+Public HTML and PNGs are served by `cloudflare/api-worker/src/routes/share.ts` and `src/share/`. The database checks share visibility on every request. Screenshot import and bell sync live in `cloudflare/api-worker/src/functions/`.
 
 ### Deployment / docs
 
@@ -105,7 +92,7 @@ New screenshot-import behavior belongs in the Supabase `schedule-import` Edge Fu
 
 Typical editor flow:
 
-`SchedulePage` -> `useSchedule` / schedule components -> helpers in `src/lib/schedule.ts` -> functions in `src/lib/supabase/data.ts` -> Supabase RPC/table access -> RLS/database validation.
+`SchedulePage` -> `useSchedule` / schedule components -> helpers in `src/lib/schedule.ts` -> functions in `src/lib/api/data.ts` -> Worker RPC -> Durable Object authorization and validation.
 
 Important data model:
 
@@ -131,24 +118,24 @@ A class is shared data. A student's enrollment/meeting slots are personal schedu
 
 ### Screenshot import flow
 
-`ScheduleImportDialog` -> `src/lib/scheduleImport.ts` -> Supabase `schedule-import` Edge Function -> Gemini -> catalogue/class resolution -> frontend auto-apply or review -> authorized schedule write.
+`ScheduleImportDialog` -> `src/lib/scheduleImport.ts` -> Cloudflare `/functions/schedule-import` route -> Gemini -> catalogue/class resolution -> frontend auto-apply or review -> authorized schedule write.
 
 Key files:
 
 - UI: `src/components/schedule/ScheduleImportDialog.tsx`
 - Browser preprocessing/review/apply helpers: `src/lib/scheduleImport.ts`
-- Server request/provider/catalogue logic: `supabase/functions/schedule-import/core.ts`
-- Function wiring/Supabase RPC access: `supabase/functions/schedule-import/index.ts`
+- Server request/provider/catalogue logic: `cloudflare/api-worker/src/functions/scheduleImport/core.ts`
+- Function wiring/Durable Object calls: `cloudflare/api-worker/src/functions/scheduleImport/index.ts`
 
 The AI output is untrusted. It must resolve against the approved catalogue and pass normal schedule validation. Guest imports may remain local until account creation; screenshots are request data, not application records.
 
 ### Privacy, auth, and admin
 
-Frontend route guards are UI only. Security must remain enforced in Supabase RLS/security-definer RPCs.
+Frontend route guards are UI only. Security must remain enforced in Durable Object authorization checks.
 
 When changing schedule visibility, classmates, rosters, access requests, suspension, admin actions, reporting, event logs, or account deletion, trace the whole path:
 
-page/component -> `src/lib/supabase/data.ts` -> RPC/table -> current migration definition/RLS -> relevant database test.
+page/component -> `src/lib/api/data.ts` -> Worker route -> domain RPC and guards -> relevant database test.
 
 Do not trust a browser-supplied user ID, role, admin flag, or access decision.
 
@@ -163,12 +150,12 @@ Frontend share-link management is in `src/lib/scheduleShare.ts`. Anonymous share
 - Keep changes narrow; do not refactor unrelated areas while fixing one feature.
 - Do not duplicate business rules in a new helper if an existing one in `schedule.ts`, `teacher.ts`, `scheduleEngineRules.ts`, database RPCs, or worker policy already owns it.
 - Do not move authorization from the database into React.
-- Never expose service-role keys, Gemini keys, SMTP credentials, OAuth secrets, or other private secrets in frontend code or `VITE_*` variables.
-- The Schedule Engine service-role key belongs only in the local worker environment.
+- Never expose service API keys, Gemini keys, SMTP credentials, OAuth secrets, or other private secrets in frontend code or `VITE_*` variables.
+- Keep the Schedule Engine service key in the API and laptop worker environments.
 - Do not weaken schedule privacy, roster visibility, access-request enforcement, suspension checks, share-link privacy, or audit logging.
 - Preserve unrelated work.
 
-When adding a failure path that a developer should fix, report it through the observability layer (`createLogger(...).error(message, error)` in the browser, `observeHandler`/`rpcIssueReporter` in Edge Functions, `onFailure` in the Schedule Engine worker). Expected business errors stay inline in the UI.
+When adding a failure path that a developer should fix, report it through the observability layer (`createLogger(...).error(message, error)` in the browser, `observeHandler`/`backendIssueReporter` in the Cloudflare Worker, `onFailure` in the Schedule Engine worker). Expected business errors stay inline in the UI.
 
 ## Validation
 
@@ -179,11 +166,11 @@ Use the smallest relevant validation, then expand if the change crosses boundari
 - Shared frontend behavior: `pnpm test`.
 - Schedule core rules: relevant `src/lib/*.test.ts` plus affected page/component tests.
 - Schedule Engine frontend/worker rules: `pnpm typecheck` and `pnpm test:schedule-engine`.
-- Active importer: `pnpm test:function`; also relevant frontend importer tests when browser review/apply behavior changes.
-- Cloudflare share/legacy worker: `pnpm worker:typecheck` and `pnpm test:worker`.
-- RLS/RPC/schema/privacy/admin changes: `pnpm test:privacy` with local Supabase running, plus affected frontend tests.
+- Active importer: the Worker importer tests under `cloudflare/api-worker/test/functions/scheduleImport/`; also relevant frontend importer tests when browser review/apply behavior changes.
+- Cloudflare API: `pnpm api:typecheck` and `pnpm test:api`.
+- RPC/schema/privacy/admin changes: `pnpm test:privacy`, plus affected frontend tests.
 - Build/env/deploy changes: `pnpm build` and the subsystem typechecks/tests above.
 
-Do not run `pnpm install`, regenerate DB types, reset the database, or run every suite for a simple copy/CSS/docs change.
+Do not run `pnpm install`, regenerate binding types, reset the database, or run every suite for a simple copy/CSS/docs change.
 
 At the end, report files changed and validation performed.

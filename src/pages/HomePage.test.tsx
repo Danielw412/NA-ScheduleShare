@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
 vi.mock('../hooks/useSchedule', () => ({ useSchedule: mocks.useSchedule }))
 vi.mock('../components/club/ClubPromptProvider', () => ({ useClubPrompt: mocks.useClubPrompt }))
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   getHomepageStatistic: mocks.getHomepageStatistic,
   getHomepageLayout: mocks.getHomepageLayout,
   getMyBellScheduleWindow: mocks.getMyBellScheduleWindow,

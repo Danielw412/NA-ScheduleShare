@@ -1,3 +1,4 @@
+import type * as ApiClientModule from '../lib/api/client'
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -23,9 +24,9 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: () => ({ isDemo: false }) }))
-vi.mock('../lib/supabase/client', () => ({ supabase: {} }))
+vi.mock('../lib/api/client', async (importOriginal) => ({ ...await importOriginal<typeof ApiClientModule>(), apiClient: {} }))
 vi.mock('../lib/profile', () => ({ profilePictureUrl: () => null, adminRemoveProfilePicture: mocks.removePicture }))
-vi.mock('../lib/supabase/data', async (importOriginal) => {
+vi.mock('../lib/api/data', async (importOriginal) => {
   const original = await importOriginal()
   return {
     ...(original as Record<string, unknown>),

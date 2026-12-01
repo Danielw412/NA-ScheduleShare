@@ -15,14 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pull-request-checks:
-    if: github.event_name == 'pull_request'
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      VITE_SUPABASE_URL: https://example.supabase.co
-      VITE_SUPABASE_PUBLISHABLE_KEY: test-publishable-key
-      VITE_SCHEDULE_SHARE_BASE_URL: https://schedule-api.naclubs.net
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,18 +29,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm worker:typecheck
       - run: pnpm lint
       - run: pnpm test
-      - run: pnpm test:function
-      - run: pnpm test:worker
+      - run: pnpm test:schedule-engine
       - run: pnpm build
+        env:
+          VITE_API_URL: https://api.example.test
 
-  database-checks:
+  api:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      SUPABASE_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -56,30 +49,19 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Start local Supabase
-        run: pnpm exec supabase start
-      - name: Test database privacy and integrity
-        run: pnpm test:privacy
-      - name: Stop local Supabase
-        if: always()
-        continue-on-error: true
-        run: pnpm exec supabase stop --no-backup
+      - run: pnpm api:typecheck
+      - run: pnpm test:api
+      - run: pnpm exec wrangler deploy --config cloudflare/api-worker/wrangler.toml --env="" --dry-run
 
   build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
+    needs: [check, api]
+    environment: github-pages
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      VITE_SCHEDULE_SHARE_BASE_URL: https://schedule-api.naclubs.net
-      # Error reports are tagged with the deployed commit (docs/observability.md).
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_SCHEDULE_SHARE_BASE_URL: ${{ vars.VITE_API_URL }}
       VITE_APP_RELEASE: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
@@ -91,35 +73,25 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Validate frontend configuration
-        shell: bash
+      - name: Require the production API origin
         run: |
-          test -n "$VITE_SUPABASE_URL" || { echo "VITE_SUPABASE_URL is not configured" >&2; exit 1; }
-          test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || { echo "VITE_SUPABASE_PUBLISHABLE_KEY is not configured" >&2; exit 1; }
-          test -n "$VITE_SCHEDULE_SHARE_BASE_URL" || { echo "VITE_SCHEDULE_SHARE_BASE_URL is not configured" >&2; exit 1; }
-      - run: pnpm typecheck
-      - run: pnpm worker:typecheck
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm test:function
-      - run: pnpm test:worker
+          test "$VITE_API_URL" = "https://schedule-api.naclubs.net" || { echo "Set VITE_API_URL for GitHub Pages after preparing the production Worker." >&2; exit 1; }
+          curl --fail --silent --show-error "$VITE_API_URL/health/cutover" |
+            jq -e --arg release "$VITE_APP_RELEASE" '.ready and (.opened or (.importRelease == $release and .release == $release))'
       - run: pnpm build
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: [build, database-checks]
-    timeout-minutes: 10
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

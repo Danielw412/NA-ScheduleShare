@@ -31,7 +31,7 @@ import {
   scheduleImportPreviewEnrollments,
   type ScheduleImportResult,
 } from '../lib/scheduleImport'
-import { clearSchedule, removeEnrollment, searchGuestCourseNames } from '../lib/supabase/data'
+import { clearSchedule, removeEnrollment, searchGuestCourseNames } from '../lib/api/data'
 import { scheduleCoverageIssues } from '../lib/scheduleEngineRules'
 
 /** The period being edited. The semester is captured when the dialog opens so it cannot shift underneath it. */
@@ -675,7 +675,7 @@ export function SchedulePage() {
   const enrollmentCount = schedule.enrollments.length
   const removeClass = (enrollment: ScheduleEnrollment) => void remove(enrollment)
   const replaceClass = (enrollment: ScheduleEnrollment, dayType: DayType, period: number) => setActiveCell({ dayType, period, semester: selectedTerm, replacing: enrollment })
-  const importDisabledReason = isDemo ? 'Connect Supabase to use AI screenshot importing.' : undefined
+  const importDisabledReason = isDemo ? 'Connect the ScheduleShare API to use AI screenshot importing.' : undefined
   const onImported = async ({ added, removed }: { added: number; removed: number }) => {
     await schedule.reload()
     clearGuestScheduleImportDraft()
