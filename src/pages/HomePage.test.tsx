@@ -122,8 +122,8 @@ describe('HomePage balanced layout', () => {
   it('introduces ScheduleShare to a guest and links into the main features', async () => {
     renderPage()
     expect(await screen.findByRole('heading', { level: 1, name: 'Find out who’s in your classes.' })).toBeInTheDocument()
-    expect(screen.getByText('Upload a picture of your schedule, find classmates, and share schedules with friends.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Upload my schedule' })).toHaveAttribute('href', '/schedule')
+    expect(screen.getByText('Add your classes, find classmates, and share schedules with friends.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add my schedule' })).toHaveAttribute('href', '/schedule')
     expect(screen.getByRole('link', { name: "Why we're better than Saturn" })).toHaveAttribute('href', '/why-scheduleshare')
     expect(screen.getByRole('link', { name: /Schedule Engine/ })).toHaveAttribute('href', '/schedule-engine')
     expect(screen.getByText('Want classes with friends? See what your schedule would look like if you replace courses.')).toBeInTheDocument()
@@ -137,7 +137,7 @@ describe('HomePage balanced layout', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Good morning, Jordan/ })).toBeInTheDocument()
     expect(screen.getByText('Monday, August 24 is an A day.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Start your schedule' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Upload my schedule' })).toHaveAttribute('href', '/schedule')
+    expect(screen.getByRole('link', { name: 'Add my schedule' })).toHaveAttribute('href', '/schedule')
     expect(screen.getByRole('button', { name: 'Join the NA Computer and AI Club' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: "Why we're better than Saturn" })).not.toBeInTheDocument()
   })
@@ -165,7 +165,7 @@ describe('HomePage balanced layout', () => {
     signIn([], true)
     renderPage()
     expect(await screen.findByLabelText('Your schedule')).toHaveAttribute('aria-busy', 'true')
-    expect(screen.queryByRole('link', { name: 'Upload my schedule' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add my schedule' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Finish your schedule' })).not.toBeInTheDocument()
   })
 

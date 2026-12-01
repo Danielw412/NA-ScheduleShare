@@ -248,7 +248,7 @@ function ScheduleStatus({ enrollments, loading, compact = false }: { enrollments
       </div>
       <ScheduleMeter enrollments={enrollments} />
       <div className="home-schedule-actions">
-        {filled === 0 ? <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Upload my schedule</Link> : null}
+        {filled === 0 ? <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link> : null}
         {filled > 0 && !complete ? <Link className="button button-primary" to="/schedule"><CalendarDays aria-hidden="true" />Continue</Link> : null}
         {complete ? <Link className="button button-primary" to="/students"><Users aria-hidden="true" />Find classmates</Link> : null}
         {complete ? <button className="button button-secondary" type="button" disabled={sharing} onClick={() => void share()}><Share2 aria-hidden="true" />{sharing ? 'Sharing…' : 'Share schedule'}</button> : null}
@@ -267,9 +267,9 @@ function GuestHero({ statistic, whyScheduleShareEnabled }: { statistic: Homepage
     <section className="home-hero" aria-labelledby="home-hero-title">
       <div className="home-hero-text">
         <h1 id="home-hero-title">Find out who’s in your classes.</h1>
-        <p>Upload a picture of your schedule, find classmates, and share schedules with friends.</p>
+        <p>Add your classes, find classmates, and share schedules with friends.</p>
         <div className="home-hero-actions">
-          <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Upload my schedule</Link>
+          <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link>
           <Link className="button button-secondary" to="/classes">Browse classes</Link>
         </div>
         <div className="home-hero-meta">
@@ -330,13 +330,13 @@ function GuestInvite({ statistic, whyScheduleShareEnabled }: { statistic: Homepa
     <section className="home-invite" aria-labelledby="home-invite-title">
       <div>
         <h2 id="home-invite-title">Find out who’s in your classes.</h2>
-        <p>Upload a picture of your schedule, find classmates, and share schedules with friends.</p>
+        <p>Add your classes, find classmates, and share schedules with friends.</p>
         <div className="home-hero-meta">
           <Statistic statistic={statistic} />
           {whyScheduleShareEnabled ? <Link className="inline-link" to="/why-scheduleshare">Why we're better than Saturn</Link> : null}
         </div>
       </div>
-      <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Upload my schedule</Link>
+      <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link>
     </section>
   )
 }

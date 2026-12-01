@@ -48,7 +48,12 @@ export const FUNCTIONS: Record<string, FunctionDefinition> = {
     methods: ['POST'],
     unavailable: SCHEDULE_IMPORT_UNAVAILABLE,
     // Admission (origin, active session, burst limits) runs here so a refused upload never starts a media object.
-    handle: async (request, env) => await admitScheduleImport(request, env) ?? env.MEDIA.get(env.MEDIA.newUniqueId()).fetch(request),
+    handle: async (request, env) => {
+      if (env.SCREENSHOT_IMPORT_ENABLED !== 'on' || !env.GEMINI_API_KEY) {
+        return json(request, env, 503, { error: 'schedule_import_unavailable', message: 'Screenshot import is temporarily unavailable. You can enter classes manually.' })
+      }
+      return await admitScheduleImport(request, env) ?? env.MEDIA.get(env.MEDIA.newUniqueId()).fetch(request)
+    },
   },
   [BELL_SCHEDULE_SYNC_FUNCTION]: {
     methods: ['POST'],

@@ -27,6 +27,8 @@ beforeAll(async () => {
     bindings: {
       AUTH_HASH_KEY: { type: 'plain_text', value: 'e2e-hash-key' },
       SERVICE_API_KEY: { type: 'plain_text', value: SERVICE_KEY },
+      GEMINI_API_KEY: { type: 'plain_text', value: 'local-test' },
+      SCREENSHOT_IMPORT_ENABLED: { type: 'plain_text', value: 'on' },
     },
     dev: {
       persist: false,

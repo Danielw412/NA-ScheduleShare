@@ -8,7 +8,7 @@ export function GuestSchedulePrompt({ open, onClose }: { open: boolean; onClose:
   return (
     <Dialog
       title="Create an account to continue"
-      description="Create an account and upload your schedule to view schedules from students who have chosen to share with you."
+      description="Create an account and add your schedule to view schedules from students who have chosen to share with you."
       onClose={onClose}
       size="small"
       className="students-guest-dialog"

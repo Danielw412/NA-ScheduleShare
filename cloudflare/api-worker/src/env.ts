@@ -6,7 +6,7 @@ type ConfiguredEnv = {
   [K in keyof Cloudflare.Env]: Cloudflare.Env[K] extends string ? string : Cloudflare.Env[K]
 }
 
-export type AppEnv = ConfiguredEnv & { APP_RELEASE?: string }
+export type AppEnv = ConfiguredEnv & { APP_RELEASE?: string; GEMINI_API_KEY?: string }
 
 type BackendMethods = {
   [K in keyof Backend]: Backend[K] extends (...args: never[]) => unknown ? K : never

@@ -86,6 +86,7 @@ export function createWorkerHarness(overrides: Partial<AppEnv> = {}): WorkerHarn
     MAINTENANCE_MODE: 'off',
     APP_RELEASE: 'test-release',
     GEMINI_API_KEY: 'gemini-key',
+    SCREENSHOT_IMPORT_ENABLED: 'on',
     ...overrides,
   } as unknown as AppEnv
   return {

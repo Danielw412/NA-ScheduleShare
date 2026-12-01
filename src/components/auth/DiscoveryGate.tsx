@@ -20,7 +20,7 @@ export function DiscoveryGate({ children }: { children: ReactNode }) {
         <EmptyState
           icon={Users}
           title="Add your schedule to find classmates"
-          action={<Link className="button button-primary" to="/schedule?import=1"><ImageUp aria-hidden="true" />Upload schedule</Link>}
+          action={<Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add schedule</Link>}
         >
           ScheduleShare finds classmates using your own classes. Everyone’s privacy settings still apply.
         </EmptyState>

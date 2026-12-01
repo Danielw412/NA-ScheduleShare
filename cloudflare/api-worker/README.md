@@ -86,11 +86,13 @@ Variables are in `wrangler.toml`. Secrets (set with `wrangler secret put`):
 | `SERVICE_API_KEY` | The Schedule Engine laptop worker. |
 | `MAINTENANCE_KEY` | Maintenance bypass and the one-time data import. Not the same as `SERVICE_API_KEY` on purpose. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in. Redirect URI: `https://<api host>/auth/google/callback`. |
-| `GEMINI_API_KEY` | Screenshot import and bell-schedule sync. |
+| `GEMINI_API_KEY` (optional) | Powers screenshot import and automatic bell-schedule detection. Scheduled detection stays idle when the key is absent. |
 | `RESEND_API_KEY` | Password-reset email. Keep click tracking off for the sending domain: reset links carry a secret. |
 
 None of these belong in frontend code or `VITE_*` variables. The site needs
 only `VITE_API_URL` (this Worker's public URL).
+
+Screenshot import is paused. Manual class entry and review of previously imported drafts stay available. To reopen uploads, configure the Gemini key, set the Worker's `SCREENSHOT_IMPORT_ENABLED` to `on`, and rebuild the frontend with `VITE_SCREENSHOT_IMPORT_ENABLED=on`.
 
 ## Layout
 

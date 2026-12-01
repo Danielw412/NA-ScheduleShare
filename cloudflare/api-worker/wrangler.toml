@@ -28,6 +28,7 @@ EMAIL_FROM_NAME = "NA ScheduleShare"
 # Production deploys closed unless the release workflow explicitly opens it.
 MAINTENANCE_MODE = "on"
 REQUIRE_VERIFIED_IMPORT = "on"
+SCREENSHOT_IMPORT_ENABLED = "off"
 
 [[durable_objects.bindings]]
 name = "DATABASE"
@@ -102,7 +103,7 @@ invocation_logs = false
 enabled = false
 
 [secrets]
-required = ["SERVICE_API_KEY", "AUTH_HASH_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GEMINI_API_KEY", "RESEND_API_KEY", "MAINTENANCE_KEY"]
+required = ["SERVICE_API_KEY", "AUTH_HASH_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "RESEND_API_KEY", "MAINTENANCE_KEY"]
 
 [[rules]]
 type = "Data"
@@ -116,6 +117,7 @@ workers_dev = true
 routes = []
 
 [env.staging.vars]
+SCREENSHOT_IMPORT_ENABLED = "off"
 REQUIRE_VERIFIED_IMPORT = "off"
 SITE_URL = "http://localhost:5173/"
 ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"

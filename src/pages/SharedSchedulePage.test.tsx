@@ -55,8 +55,8 @@ describe('shared schedule page', () => {
     expect(screen.getByRole('gridcell', { name: /Robotics/i })).toHaveAttribute('data-period', '9')
     expect(screen.queryByRole('button', { name: /Add class/i })).not.toBeInTheDocument()
     expect(screen.queryByText('A read-only A/B-day schedule shared through ScheduleShare.')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Upload my schedule' })).toHaveAttribute('href', '/schedule?import=1')
-    expect(screen.getByRole('link', { name: 'Upload your own schedule' })).toHaveAttribute('href', '/schedule?import=1')
+    expect(screen.getByRole('link', { name: 'Add my schedule' })).toHaveAttribute('href', '/schedule')
+    expect(screen.getByRole('link', { name: 'Add your own schedule' })).toHaveAttribute('href', '/schedule')
   })
 
   it('hides the upload callout for an account with a complete schedule', async () => {
@@ -78,8 +78,8 @@ describe('shared schedule page', () => {
     renderPage()
 
     await screen.findByRole('heading', { name: 'Bob’s schedule' })
-    expect(screen.queryByRole('link', { name: 'Upload my schedule' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Upload your own schedule' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add my schedule' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add your own schedule' })).not.toBeInTheDocument()
   })
 
   it('shows a clear generic state for an invalid or disabled link', async () => {

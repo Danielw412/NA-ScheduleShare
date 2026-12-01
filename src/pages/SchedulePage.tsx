@@ -321,6 +321,7 @@ function ScheduleSkeleton() {
 }
 
 export function SchedulePage() {
+  const importEnabled = import.meta.env.VITE_SCREENSHOT_IMPORT_ENABLED === 'on'
   const { user, profile, isAdmin, isDemo } = useAuth()
   const { openAccountPrompt } = useGuestAccountPrompt()
   const { showToast } = useToast()
@@ -421,7 +422,7 @@ export function SchedulePage() {
     if (searchParams.get('import') === '1') {
       onboardingCheckedFor.current = user.id
       setImportOnboarding(false)
-      setImportOpen(true)
+      setImportOpen(importEnabled)
       const nextParams = new URLSearchParams(searchParams)
       nextParams.delete('import')
       setSearchParams(nextParams, { replace: true })
@@ -433,20 +434,20 @@ export function SchedulePage() {
     }
     if (onboardingCheckedFor.current === user.id) return
     onboardingCheckedFor.current = user.id
-    if (!hasHandledOnboarding(user.id)) {
+    if (importEnabled && !hasHandledOnboarding(user.id)) {
       setImportOnboarding(true)
       setImportOpen(true)
     }
-  }, [schedule.enrollments.length, schedule.loading, searchParams, setSearchParams, user])
+  }, [importEnabled, schedule.enrollments.length, schedule.loading, searchParams, setSearchParams, user])
 
   useEffect(() => {
     if (user || searchParams.get('import') !== '1') return
     setImportOnboarding(false)
-    setImportOpen(true)
+    setImportOpen(importEnabled)
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('import')
     setSearchParams(nextParams, { replace: true })
-  }, [searchParams, setSearchParams, user])
+  }, [importEnabled, searchParams, setSearchParams, user])
 
   useEffect(() => {
     if (user || guestImportResult) return
@@ -590,19 +591,19 @@ export function SchedulePage() {
         <PageHeader
           title="My schedule"
           description="Build your schedule and see who shares your classes."
-          actions={hasGuestPreview ? <button className="button button-secondary" type="button" onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button> : null}
+          actions={importEnabled && hasGuestPreview ? <button className="button button-secondary" type="button" onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button> : null}
         />
         {clarificationCallout}
         {!hasGuestPreview ? (
           <section className="schedule-intro" aria-labelledby="schedule-intro-title">
             <span className="schedule-intro-icon"><ImagePlus aria-hidden="true" /></span>
             <div className="schedule-intro-text">
-              <h2 id="schedule-intro-title">Import your schedule</h2>
-              <p>Upload a screenshot of your schedule and ScheduleShare will find your classes. To add classes one at a time, create an account first.</p>
+              <h2 id="schedule-intro-title">{importEnabled ? 'Import your schedule' : 'Build your schedule'}</h2>
+              <p>{importEnabled ? 'Upload a screenshot of your schedule and ScheduleShare will find your classes. To add classes one at a time, create an account first.' : 'Screenshot import is temporarily unavailable. Create an account to enter your classes manually.'}</p>
             </div>
             <div className="schedule-intro-actions">
-              <button className="button button-primary" type="button" onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>
-              <button className="button button-secondary" type="button" onClick={() => openAccountPrompt('/schedule')}>Create account</button>
+              {importEnabled && <button className="button button-primary" type="button" onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>}
+              <button className={importEnabled ? 'button button-secondary' : 'button button-primary'} type="button" onClick={() => openAccountPrompt('/schedule')}>Create account</button>
             </div>
           </section>
         ) : (
@@ -690,7 +691,7 @@ export function SchedulePage() {
         description="Your A and B day classes, period by period."
         actions={hasSchedule ? (
           <>
-            <button className="button button-secondary" type="button" disabled={isDemo} title={importDisabledReason} onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>
+            {importEnabled && <button className="button button-secondary" type="button" disabled={isDemo} title={importDisabledReason} onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>}
             <button className="button button-secondary" type="button" disabled={sharing} onClick={() => void shareSchedule()}><Share2 aria-hidden="true" />{sharing ? 'Sharing…' : 'Share schedule'}</button>
           </>
         ) : null}
@@ -708,17 +709,17 @@ export function SchedulePage() {
         <section className="schedule-intro" aria-labelledby="schedule-intro-title">
           <span className="schedule-intro-icon"><ImagePlus aria-hidden="true" /></span>
           <div className="schedule-intro-text">
-            <h2 id="schedule-intro-title" ref={introHeadingRef} tabIndex={-1}>Add your schedule in about a minute</h2>
-            <p>Upload a screenshot of your schedule from the school portal. ScheduleShare reads your classes, and you can fix anything it gets wrong.</p>
+            <h2 id="schedule-intro-title" ref={introHeadingRef} tabIndex={-1}>{importEnabled ? 'Add your schedule in about a minute' : 'Add your classes'}</h2>
+            <p>{importEnabled ? 'Upload a screenshot of your schedule from the school portal. ScheduleShare reads your classes, and you can fix anything it gets wrong.' : 'Screenshot import is temporarily unavailable. Enter your classes one period at a time.'}</p>
           </div>
-          <ol className="schedule-intro-steps">
+          {importEnabled && <ol className="schedule-intro-steps">
             <li><span className="period-numeral" aria-hidden="true">1</span>Take a screenshot</li>
             <li><span className="period-numeral" aria-hidden="true">2</span>Check your classes</li>
             <li><span className="period-numeral" aria-hidden="true">3</span>Find your classmates</li>
-          </ol>
+          </ol>}
           <div className="schedule-intro-actions">
-            <button className="button button-primary" type="button" disabled={isDemo} title={importDisabledReason} onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>
-            <button className="button button-secondary" type="button" onClick={() => setActiveCell({ dayType: 'A', period: 1, semester: selectedTerm })}>Enter classes manually</button>
+            {importEnabled && <button className="button button-primary" type="button" disabled={isDemo} title={importDisabledReason} onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>}
+            <button className={importEnabled ? 'button button-secondary' : 'button button-primary'} type="button" onClick={() => setActiveCell({ dayType: 'A', period: 1, semester: selectedTerm })}>Enter classes manually</button>
           </div>
         </section>
       ) : null}

@@ -72,6 +72,17 @@ afterEach(() => {
 })
 
 describe('screenshot import route', () => {
+  it('declines a paused import before reading an image, recording usage or contacting Gemini', async () => {
+    harness.env.SCREENSHOT_IMPORT_ENABLED = 'off'
+    const request = upload()
+    const response = await handleFunctions(request, harness.env, new URL(request.url), context())
+    expect(response?.status).toBe(503)
+    expect(await response?.json()).toMatchObject({ error: 'schedule_import_unavailable' })
+    expect(request.bodyUsed).toBe(false)
+    expect(harness.mediaStarts()).toBe(0)
+    expect(harness.calls).toEqual([])
+    expect(upstream).not.toHaveBeenCalled()
+  })
   function upload(token?: string) {
     const form = new FormData()
     form.set('import_id', crypto.randomUUID())

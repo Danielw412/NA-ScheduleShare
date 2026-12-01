@@ -203,6 +203,7 @@ function timedEnrollment(id: string, courseName: string, term: 'full_year' | 'se
 }
 
 beforeEach(() => {
+  vi.stubEnv('VITE_SCREENSHOT_IMPORT_ENABLED', 'on')
   localStorage.clear()
   Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Desktop browser' })
   Object.defineProperty(navigator, 'platform', { configurable: true, value: 'Win32' })
@@ -220,11 +221,20 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   cleanup()
   vi.clearAllMocks()
 })
 
 describe('SchedulePage onboarding', () => {
+  it.each([true, false])('offers manual entry without opening the paused importer (signed in: %s)', (signedIn) => {
+    vi.stubEnv('VITE_SCREENSHOT_IMPORT_ENABLED', 'off')
+    if (!signedIn) mocks.useAuth.mockReturnValue({ user: null, profile: null, isAdmin: false, isDemo: false })
+    renderPage('/schedule?import=1')
+    expect(screen.queryByTestId('import-dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Import screenshot' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: signedIn ? 'Enter classes manually' : 'Create account' })).toBeEnabled()
+  })
   it('automatically opens once for a signed-in student with no saved schedule', async () => {
     const user = userEvent.setup()
     const first = renderPage()

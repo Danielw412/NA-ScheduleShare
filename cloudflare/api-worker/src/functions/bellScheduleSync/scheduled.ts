@@ -12,6 +12,7 @@ import { BELL_SCHEDULE_SYNC_FUNCTION, runScheduledBellScheduleSync } from './ind
  */
 
 export async function bellScheduleSyncCronJob(env: AppEnv): Promise<void> {
+  if (!env.GEMINI_API_KEY) return
   const requestId = crypto.randomUUID()
   const logger = createFunctionLogger(BELL_SCHEDULE_SYNC_FUNCTION, requestId)
   const started = Date.now()

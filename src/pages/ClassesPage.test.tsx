@@ -90,8 +90,8 @@ describe('ClassesPage organization', () => {
   it('shows the upload prompt when the student has no classes', () => {
     mocks.useSchedule.mockReturnValue({ loading: false, enrollments: [] })
     render(<MemoryRouter initialEntries={['/classes']}><ClassesPage /></MemoryRouter>)
-    expect(screen.getByText('You have not joined any classes yet. Upload your schedule to find and join your classes.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Upload schedule' })).toHaveAttribute('href', '/schedule?import=1')
+    expect(screen.getByText('You have not joined any classes yet. Add your schedule to find and join your classes.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Add schedule' })).toHaveAttribute('href', '/schedule')
   })
 
   it('groups same-name sections across teachers and reveals their periods on demand', async () => {
@@ -330,8 +330,8 @@ describe('ClassesPage organization', () => {
   it('keeps the roster locked until the student adds a schedule', () => {
     mocks.useSchedule.mockReturnValue({ loading: false, enrollments: [] })
     render(<MemoryRouter initialEntries={['/classes/class-other']}><Routes><Route path="/classes/:classId" element={<ClassesPage />} /></Routes></MemoryRouter>)
-    expect(screen.getByText('Upload your schedule to see which classmates share your courses.')).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Upload schedule' }).every((link) => link.getAttribute('href') === '/schedule?import=1')).toBe(true)
+    expect(screen.getByText('Add your schedule to see which classmates share your courses.')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Add schedule' }).every((link) => link.getAttribute('href') === '/schedule')).toBe(true)
     expect(mocks.getClassMembers).not.toHaveBeenCalled()
   })
 })
