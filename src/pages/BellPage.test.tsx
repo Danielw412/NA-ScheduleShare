@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
 vi.mock('../hooks/useSchedule', () => ({ useSchedule: mocks.useSchedule }))
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   getMyBellScheduleWindow: mocks.getMyBellScheduleWindow,
   getGuestBellScheduleWindow: mocks.getGuestBellScheduleWindow,
 }))

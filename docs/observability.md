@@ -24,17 +24,17 @@ log line and error report, in every component:
 ## How it fits together
 
 ```
-Browser                    Edge Functions            Schedule Engine worker
-src/lib/observability      _shared/observability.ts  src/observability.ts
+Browser                    Cloudflare API            Schedule Engine worker
+src/lib/observability      src/observability.ts      src/observability.ts
   capture + scrub            request logs (JSON)       job logs (text or JSON)
   breadcrumbs                crash → issue             failure → issue
   error boundaries
       │                           │                          │
       ▼ report_app_issue          ▼ service_report_app_issue ▼
    ┌───────────────────────────────────────────────────────────┐
-   │ private.app_issues (grouped by fingerprint)                │
-   │ private.app_issue_events (25 newest samples per issue)     │
-   │ private.app_issue_users (affected accounts)                │
+   │ app_issues (grouped by fingerprint)                │
+   │ app_issue_events (25 newest samples per issue)     │
+   │ app_issue_users (affected accounts)                │
    └───────────────────────────────────────────────────────────┘
       ▲ admin_list/get/update/delete_app_issue
    Administration → Issues
@@ -49,7 +49,7 @@ src/lib/observability      _shared/observability.ts  src/observability.ts
 | `scrub.ts` | Privacy scrubbing for text, data, and routes. |
 | `stack.ts`, `fingerprint.ts` | Stack parsing and grouping keys that survive deploys (content hashes are stripped from chunk names). |
 | `globalHandlers.ts` | Uncaught errors, unhandled rejections, connectivity changes, stale-chunk detection. |
-| `instrumentFetch.ts` | Wraps the Supabase client's `fetch`: a breadcrumb per request; 5xx responses become warning-level issues. |
+| `instrumentFetch.ts` | Wraps the API client's `fetch`: a breadcrumb per request; 5xx responses become warning-level issues. |
 | `transports/` | `console` (development), `database` (first-party store, batched and capped), `sentry` (adapter). |
 | `setup.ts` | Called once from `src/main.tsx`. |
 
@@ -85,18 +85,9 @@ Expected business errors (validation, permission, rate limits) should stay
 inline in the UI and do **not** need `log.error`; reserve issues for things a
 developer should fix.
 
-### Edge Functions (`supabase/functions/_shared/observability.ts`)
+### Cloudflare API functions
 
-Each function's default export is wrapped with `observeHandler`, which:
-
-- writes one JSON line per request (`function`, `request_id`, `method`,
-  `status`, `duration_ms`) — searchable in the Supabase log explorer;
-- catches crashes, including async rejections that the previous
-  `try { return handler() }` pattern let escape, answers with the function's
-  own 503 "unavailable" response, and reports an issue through
-  `service_report_app_issue` with the service-role client.
-
-Set the optional `APP_RELEASE` function secret to tag reports with a release.
+The Worker wraps each function with `observeHandler` in `cloudflare/api-worker/src/observability.ts`. It records request IDs, statuses, and durations in Workers Logs and reports crashes through the internal `service_report_app_issue` operation. The deployment sets `APP_RELEASE` to the commit SHA.
 
 ### Schedule Engine worker (`schedule-engine-worker/src/observability.ts`)
 
@@ -105,17 +96,9 @@ failures are reported as warnings and never change a completed job's outcome.
 Set `SCHEDULE_ENGINE_LOG_FORMAT=json` for JSON log lines and `APP_RELEASE` to
 tag reports.
 
-### Cloudflare share worker
-
-`cloudflare/schedule-import-worker/src/entry.ts` already logs one JSON line per
-request with the `CF-Ray` request id and catches unexpected failures. It only
-holds a publishable key, so it does not write to the issue store; use
-Cloudflare's Workers Logs, or Sentry (below).
-
 ## The issue store
 
-Migration: `supabase/migrations/20261016140000_app_issue_tracking.sql`.
-Tests: `supabase/tests/database/app_issue_tracking.test.sql`.
+Issues and samples are held in the Durable Object. The outer Worker handler records a route family and request ID so share tokens stay out of logs. The issue handlers and parity tests are in `cloudflare/api-worker/src/domain/issues/` and `cloudflare/api-worker/test/issues/`.
 
 - **Grouping**: by `fingerprint`. Severity escalates (warning → error → fatal);
   releases are tracked as first/last seen.
@@ -175,7 +158,7 @@ to the database.
    }
 
    setupObservability({
-     reportIssue: isSupabaseConfigured ? reportAppIssue : undefined,
+     reportIssue: isApiConfigured ? reportAppIssue : undefined,
      transports: sentryDsn ? [createSentryTransport(Sentry)] : [],
    })
    ```
@@ -188,7 +171,5 @@ to the database.
 3. Source maps: build with `build.sourcemap: 'hidden'` and upload `dist/**/*.map`
    with `@sentry/vite-plugin` or `sentry-cli` in the deploy workflow, then
    delete the `.map` files before publishing to GitHub Pages.
-4. Edge Functions: Sentry's Deno SDK can be called from `observeHandler`'s
-   catch block next to `reportIssue`.
-5. Cloudflare worker: wrap the default export in `entry.ts` with
-   `withSentry` from `@sentry/cloudflare`.
+4. For the Cloudflare API, wrap the default export in `cloudflare/api-worker/src/index.ts` with
+   `withSentry` from `@sentry/cloudflare` and scrub incoming URLs before recording events.

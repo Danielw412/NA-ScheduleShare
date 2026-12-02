@@ -75,7 +75,7 @@ export function SharedSchedulePage() {
       <PageHeader
         title={owner ? `${owner}’s schedule` : 'Shared schedule'}
         description="Shared through NA ScheduleShare."
-        actions={showScheduleUpload ? <Link className="button button-secondary" to="/schedule?import=1"><ImagePlus aria-hidden="true" />Upload your own schedule</Link> : null}
+        actions={showScheduleUpload ? <Link className="button button-secondary" to="/schedule"><ImagePlus aria-hidden="true" />Add your own schedule</Link> : null}
       />
       <section className="section students-shared-schedule" aria-label={owner ? `${owner}’s classes` : 'Shared classes'}>
         <div className="section-header">
@@ -96,9 +96,9 @@ export function SharedSchedulePage() {
         <section className="students-shared-invite" aria-labelledby="students-shared-invite-title">
           <div>
             <h2 id="students-shared-invite-title">Make your own schedule</h2>
-            <p>Upload a screenshot of your schedule to find classmates and share it with friends.</p>
+            <p>Add your classes to find classmates and share it with friends.</p>
           </div>
-          <Link className="button button-primary" to="/schedule?import=1"><ImagePlus aria-hidden="true" />Upload my schedule</Link>
+          <Link className="button button-primary" to="/schedule"><ImagePlus aria-hidden="true" />Add my schedule</Link>
         </section>
       ) : null}
     </div>

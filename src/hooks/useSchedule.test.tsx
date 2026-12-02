@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
-vi.mock('../lib/supabase/data', () => ({ fetchSchedule: mocks.fetchSchedule }))
+vi.mock('../lib/api/data', () => ({ fetchSchedule: mocks.fetchSchedule }))
 
 function enrollment(id: string, studentId: string): ScheduleEnrollment {
   const timestamp = '2026-07-30T12:00:00.000Z'

@@ -27,13 +27,13 @@ afterEach(() => {
 })
 
 describe('WhyScheduleSharePage', () => {
-  it('makes the guest comparison scannable and offers screenshot importing', () => {
+  it('makes the guest comparison scannable and links to schedule entry', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Why ScheduleShare over Saturn' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'The case, without the notification campaign' })).not.toBeInTheDocument()
     expect(screen.queryByText('Eight reasons. Zero popups asking you to invite eight friends before you can read them.')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Just need a screenshot' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Find your classmates' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Trick your counselor' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Your actual schedule' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'No notifications!' })).toBeInTheDocument()
@@ -41,7 +41,7 @@ describe('WhyScheduleSharePage', () => {
     expect(screen.queryByText('PowerSchool already did the typing. We let it keep the job.')).not.toBeInTheDocument()
     expect(screen.queryByText('Your schedule is social only when you say so.')).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(2)
-    expect(screen.getByRole('link', { name: 'Upload my schedule' })).toHaveAttribute('href', '/schedule?import=1')
+    expect(screen.getByRole('link', { name: 'Add my schedule' })).toHaveAttribute('href', '/schedule')
     expect(screen.getByRole('heading', { name: 'Ditch Saturn' })).toBeInTheDocument()
   })
 
@@ -49,7 +49,7 @@ describe('WhyScheduleSharePage', () => {
     mocks.useAuth.mockReturnValue({ user: { id: 'student-1' } })
     renderPage()
 
-    expect(screen.queryByRole('link', { name: /Upload my schedule/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Add my schedule/i })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(2)
     expect(screen.getByRole('heading', { name: 'Anti-stalking' })).toBeInTheDocument()
   })

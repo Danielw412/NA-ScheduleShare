@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ScheduleAccessNotifications } from './ScheduleAccessNotifications'
@@ -10,9 +10,7 @@ const mocks = vi.hoisted(() => ({
   respondScheduleAccessRequest: vi.fn<(requestId: string, allow: boolean) => Promise<void>>(async () => undefined),
 }))
 
-vi.mock('../../lib/supabase/client', () => ({ supabase: null }))
-vi.mock('../../lib/supabase/data', () => ({
-  announceScheduleAccessChanged: vi.fn(),
+vi.mock('../../lib/api/data', () => ({
   getScheduleAccessNotifications: mocks.getScheduleAccessNotifications,
   markScheduleAccessNotificationsRead: mocks.markScheduleAccessNotificationsRead,
   respondScheduleAccessRequest: mocks.respondScheduleAccessRequest,
@@ -81,5 +79,33 @@ describe('ScheduleAccessNotifications', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(bell).toHaveFocus()
+  })
+
+  it('refreshes visible tabs every five minutes and announces remote approvals without polling twice', async () => {
+    vi.useFakeTimers()
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    try {
+      render(<ScheduleAccessNotifications userId="student-1" />)
+      await act(async () => undefined)
+      expect(mocks.getScheduleAccessNotifications).toHaveBeenCalledTimes(1)
+
+      let approvals = 0
+      window.addEventListener('scheduleshare:schedule-access-changed', () => { approvals += 1 }, { once: true })
+      mocks.getScheduleAccessNotifications.mockResolvedValue({ ...notifications, notifications: notifications.notifications.slice(0, 1) })
+      await act(async () => { await vi.advanceTimersByTimeAsync(300_000) })
+      expect(approvals).toBe(1)
+      expect(mocks.getScheduleAccessNotifications).toHaveBeenCalledTimes(2)
+
+      visibility.mockReturnValue('hidden')
+      await act(async () => { await vi.advanceTimersByTimeAsync(120_000) })
+      expect(mocks.getScheduleAccessNotifications).toHaveBeenCalledTimes(2)
+
+      visibility.mockReturnValue('visible')
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(mocks.getScheduleAccessNotifications).toHaveBeenCalledTimes(3)
+    } finally {
+      visibility.mockRestore()
+      vi.useRealTimers()
+    }
   })
 })

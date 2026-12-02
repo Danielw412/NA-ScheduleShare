@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../features/auth/AuthProvider'
 import { demoEnrollments } from '../lib/demo-data'
 import type { AcademicTerm, ClassDefinition, MeetingSlot, ScheduleEnrollment } from '../lib/domain'
-import { fetchSchedule } from '../lib/supabase/data'
+import { fetchSchedule } from '../lib/api/data'
 
 export function useSchedule(studentId?: string) {
   const { user, isDemo } = useAuth()

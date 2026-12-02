@@ -9,27 +9,27 @@ import { ErrorFallback } from './components/errors/ErrorFallback'
 import { ToastProvider } from './components/ui/Toast'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { setupObservability } from './lib/observability/setup'
-import { isSupabaseConfigured } from './lib/supabase/client'
-import { reportAppIssue } from './lib/supabase/data'
+import { isApiConfigured } from './lib/api/client'
+import { reportAppIssue } from './lib/api/data'
 import { applyStoredTheme } from './lib/theme'
 import './styles/index.css'
 
-setupObservability({ reportIssue: isSupabaseConfigured ? reportAppIssue : undefined })
+setupObservability({ reportIssue: isApiConfigured ? reportAppIssue : undefined })
 applyStoredTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary scope="app" fallback={(props) => <ErrorFallback {...props} fullscreen />}>
       <HashRouter>
-        <AuthProvider>
-          <ToastProvider>
+        <ToastProvider>
+          <AuthProvider>
             <GuestAccountPromptProvider>
               <ClubPromptProvider>
                 <App />
               </ClubPromptProvider>
             </GuestAccountPromptProvider>
-          </ToastProvider>
-        </AuthProvider>
+          </AuthProvider>
+        </ToastProvider>
       </HashRouter>
     </ErrorBoundary>
   </StrictMode>,

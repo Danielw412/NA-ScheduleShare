@@ -17,7 +17,7 @@ import { clearAuthDestination, hasPendingAuthDestination, pendingAuthDestination
 import { daysFromToday, easternDateKey, formatEasternDayLabel, resolveBellNow, resolveNextClassTiming, SCHOOL_TIME_ZONE, type BellNow, type NextClassTiming } from '../lib/bellSchedule'
 import type { BellCampus, DayType, HomepageStatistic, ScheduleEnrollment } from '../lib/domain'
 import { PERIOD_NUMBERS } from '../lib/schedule'
-import { getHomepageStatistic } from '../lib/supabase/data'
+import { getHomepageStatistic } from '../lib/api/data'
 
 const TOTAL_SLOTS = PERIOD_NUMBERS.length * 2
 
@@ -248,7 +248,7 @@ function ScheduleStatus({ enrollments, loading, compact = false }: { enrollments
       </div>
       <ScheduleMeter enrollments={enrollments} />
       <div className="home-schedule-actions">
-        {filled === 0 ? <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Upload my schedule</Link> : null}
+        {filled === 0 ? <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link> : null}
         {filled > 0 && !complete ? <Link className="button button-primary" to="/schedule"><CalendarDays aria-hidden="true" />Continue</Link> : null}
         {complete ? <Link className="button button-primary" to="/students"><Users aria-hidden="true" />Find classmates</Link> : null}
         {complete ? <button className="button button-secondary" type="button" disabled={sharing} onClick={() => void share()}><Share2 aria-hidden="true" />{sharing ? 'Sharing…' : 'Share schedule'}</button> : null}
@@ -267,9 +267,9 @@ function GuestHero({ statistic, whyScheduleShareEnabled }: { statistic: Homepage
     <section className="home-hero" aria-labelledby="home-hero-title">
       <div className="home-hero-text">
         <h1 id="home-hero-title">Find out who’s in your classes.</h1>
-        <p>Upload a picture of your schedule, find classmates, and share schedules with friends.</p>
+        <p>Add your classes, find classmates, and share schedules with friends.</p>
         <div className="home-hero-actions">
-          <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Upload my schedule</Link>
+          <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link>
           <Link className="button button-secondary" to="/classes">Browse classes</Link>
         </div>
         <div className="home-hero-meta">
@@ -313,12 +313,19 @@ function SchedulePreview() {
 }
 
 function HowItWorks() {
+  const importEnabled = import.meta.env.VITE_SCREENSHOT_IMPORT_ENABLED === 'on'
   return (
     <section className="home-steps" aria-labelledby="home-steps-title">
       <h2 id="home-steps-title">How it works</h2>
       <ol>
-        <li><span className="home-step-number" aria-hidden="true">1</span><div><h3>Screenshot your schedule</h3><p>Take a picture of your schedule from the school portal, or add classes one at a time.</p></div></li>
-        <li><span className="home-step-number" aria-hidden="true">2</span><div><h3>Check your classes</h3><p>ScheduleShare reads the screenshot and matches each class to the course catalog. You confirm anything unclear.</p></div></li>
+        <li><span className="home-step-number" aria-hidden="true">1</span><div>
+          <h3>{importEnabled ? 'Screenshot your schedule' : 'Open your school schedule'}</h3>
+          <p>{importEnabled ? 'Take a picture of your schedule from the school portal, or add classes one at a time.' : 'Find your courses, teachers, and periods in the school portal.'}</p>
+        </div></li>
+        <li><span className="home-step-number" aria-hidden="true">2</span><div>
+          <h3>{importEnabled ? 'Check your classes' : 'Add your classes'}</h3>
+          <p>{importEnabled ? 'ScheduleShare reads the screenshot and matches each class to the course catalog. You confirm anything unclear.' : 'Sign in to ScheduleShare, choose a period, and add the class that meets then.'}</p>
+        </div></li>
         <li><span className="home-step-number" aria-hidden="true">3</span><div><h3>See who’s with you</h3><p>Every period shows the classmates who share it, and you choose who can see your schedule.</p></div></li>
       </ol>
     </section>
@@ -330,13 +337,13 @@ function GuestInvite({ statistic, whyScheduleShareEnabled }: { statistic: Homepa
     <section className="home-invite" aria-labelledby="home-invite-title">
       <div>
         <h2 id="home-invite-title">Find out who’s in your classes.</h2>
-        <p>Upload a picture of your schedule, find classmates, and share schedules with friends.</p>
+        <p>Add your classes, find classmates, and share schedules with friends.</p>
         <div className="home-hero-meta">
           <Statistic statistic={statistic} />
           {whyScheduleShareEnabled ? <Link className="inline-link" to="/why-scheduleshare">Why we're better than Saturn</Link> : null}
         </div>
       </div>
-      <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Upload my schedule</Link>
+      <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link>
     </section>
   )
 }

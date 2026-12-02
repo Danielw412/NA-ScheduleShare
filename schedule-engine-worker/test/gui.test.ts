@@ -23,6 +23,7 @@ describe('Schedule Engine control panel', () => {
     expect(html).toContain('data-debug-id')
     expect(html).not.toContain('Prediction engine not implemented')
     expect(html).not.toContain('SUPABASE_SERVICE_ROLE_KEY')
+    expect(html).not.toContain('SCHEDULESHARE_SERVICE_KEY')
   })
 
   it('enables automatic processing through the local API and reports the state', async () => {

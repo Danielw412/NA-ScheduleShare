@@ -109,7 +109,7 @@ describe('AuthForm', () => {
     expect(mocks.signInWithGoogle).toHaveBeenCalledOnce()
   })
 
-  it('disables sign-in when Supabase is not configured', () => {
+  it('disables sign-in when the API is not configured', () => {
     mocks.configurationMissing = true
     render(<AuthForm />)
     expect(screen.getByRole('alert')).toHaveTextContent('.env.local')

@@ -9,8 +9,8 @@ interface ScheduleShareReason {
 
 const reasons: ScheduleShareReason[] = [
   {
-    title: 'Just need a screenshot',
-    description: 'Upload PowerSchool screenshots and we turn them into your schedule. No more typing every class, teacher, and period by hand. AI really is replacing everything.',
+    title: 'Find your classmates',
+    description: 'Enter your classes and see who shares each period with you.',
   },
   {
     title: 'Trick your counselor',
@@ -79,9 +79,9 @@ export function WhyScheduleSharePage() {
 
       <section className="why-final" aria-labelledby="why-final-title">
         <h2 id="why-final-title">Ditch Saturn</h2>
-        <p>Upload a screenshot of your schedule and see who’s in your classes.</p>
+        <p>Add your classes and see who’s in your classes.</p>
         <div className="form-actions">
-          {!user ? <Link className="button button-primary" to="/schedule?import=1"><ImageUp aria-hidden="true" />Upload my schedule</Link> : null}
+          {!user ? <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add my schedule</Link> : null}
           <button className="button button-secondary" type="button" onClick={goBack}><ChevronLeft aria-hidden="true" />Back</button>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from '../../features/auth/AuthProvider'
-import { getWhyScheduleShareEnabled } from '../../lib/supabase/data'
+import { getWhyScheduleShareEnabled } from '../../lib/api/data'
 import { ClubJoinDialog } from './ClubJoinDialog'
 import { ClubVisitNudge } from './ClubVisitNudge'
 

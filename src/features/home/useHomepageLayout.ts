@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import type { HomepageLayout } from '../../lib/domain'
-import { getHomepageLayout } from '../../lib/supabase/data'
+import { getHomepageLayout } from '../../lib/api/data'
 
 const STORAGE_KEY = 'scheduleshare.homepage-layout'
 const listeners = new Set<() => void>()

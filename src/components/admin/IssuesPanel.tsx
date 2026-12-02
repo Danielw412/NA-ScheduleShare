@@ -9,7 +9,7 @@ import {
   adminListAppIssues,
   adminSetAppIssueIngest,
   adminUpdateAppIssueStatus,
-} from '../../lib/supabase/data'
+} from '../../lib/api/data'
 import { Dialog } from '../ui/Dialog'
 import { EmptyState } from '../ui/EmptyState'
 import { SegmentedControl } from '../ui/SegmentedControl'
@@ -57,7 +57,7 @@ const demoIssues: AppIssueDetail[] = [
       ],
       breadcrumbs: [
         { timestamp: Date.now() - 20_000, category: 'navigation', message: '/ → /classes', level: 'info' },
-        { timestamp: Date.now() - 18_000, category: 'http', message: 'POST /rest/v1/rpc/search_classes', level: 'info', data: { status: 200, duration_ms: 182 } },
+        { timestamp: Date.now() - 18_000, category: 'http', message: 'POST /rpc/search_classes', level: 'info', data: { status: 200, duration_ms: 182 } },
         { timestamp: Date.now() - 2_000, category: 'navigation', message: '/classes → /classes/:id', level: 'info' },
       ],
       tags: { boundary: 'route' },
@@ -67,7 +67,7 @@ const demoIssues: AppIssueDetail[] = [
   },
   {
     id: 'demo-issue-2', fingerprint: 'web-http-0a7c5e2f9d1b33', source: 'web', level: 'warning',
-    title: 'Supabase /rest/v1/rpc/get_my_bell_schedule_window responded with 503', culprit: '/', status: 'open',
+    title: 'API /rpc/get_my_bell_schedule_window responded with 503', culprit: '/', status: 'open',
     event_count: 3, user_count: 3, first_seen_at: new Date(Date.now() - 86_400_000).toISOString(), last_seen_at: new Date(Date.now() - 3 * 3_600_000).toISOString(),
     first_release: 'b6f142c', last_release: 'b6f142c', environment: 'production', regressed_at: null, events: [],
   },

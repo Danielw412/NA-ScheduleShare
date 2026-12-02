@@ -22,7 +22,7 @@ vi.mock('../../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
 vi.mock('../../hooks/useClassSearch', () => ({ useClassSearch: mocks.useClassSearch }))
 vi.mock('../../hooks/useCourseNameSearch', () => ({ useCourseNameSearch: mocks.useCourseNameSearch }))
 vi.mock('../ui/Toast', () => ({ useToast: () => ({ showToast: mocks.showToast }) }))
-vi.mock('../../lib/supabase/data', () => ({
+vi.mock('../../lib/api/data', () => ({
   classFromSearch: (result: Record<string, unknown>) => result,
   createClassAndEnroll: mocks.createClassAndEnroll,
   createClassAndReplaceEnrollment: mocks.createClassAndReplaceEnrollment,

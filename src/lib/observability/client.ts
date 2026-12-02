@@ -126,7 +126,7 @@ function describe(error: unknown): { type: string; value: string; stack?: string
   if (typeof error === 'string') return { type: 'Error', value: error }
   if (error && typeof error === 'object') {
     const record = error as Record<string, unknown>
-    // Supabase/PostgREST errors are plain objects with code + message.
+    // Some thrown values are plain objects with code + message (API error bodies).
     const message = typeof record.message === 'string' ? record.message : JSON.stringify(scrubData(record)).slice(0, 300)
     const code = typeof record.code === 'string' ? ` (${record.code})` : ''
     return { type: typeof record.name === 'string' ? record.name : 'NonErrorThrown', value: `${message}${code}` }

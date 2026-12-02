@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   adminUpdateSettings: vi.fn(),
 }))
 
-vi.mock('../lib/supabase/data', async (importOriginal) => {
+vi.mock('../lib/api/data', async (importOriginal) => {
   const original = await importOriginal()
   return {
     ...(original as Record<string, unknown>),

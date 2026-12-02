@@ -1,8 +1,8 @@
 # Bell-schedule Google Docs sync setup
 
-The `bell-schedule-sync` Edge Function reads the anonymous plain-text export of the link-visible NASH newsletter, asks the currently active ScheduleShare Gemini model for structured calendar facts, validates every date and evidence quote, and applies only AI-managed school-day rows. Bell times come from the database definitions managed in Administration, so the detector never reads the bell-schedule Google Doc. Manual assignments stay locked until an administrator explicitly unlocks or clears them.
+The `bell-schedule-sync` Worker route reads the anonymous plain-text export of the link-visible NASH newsletter, asks the currently active ScheduleShare Gemini model for structured calendar facts, validates every date and evidence quote, and applies only AI-managed school-day rows. Bell times come from the database definitions managed in Administration, so the detector never reads the bell-schedule Google Doc. Manual assignments stay locked until an administrator explicitly unlocks or clears them.
 
-Google Docs authentication is not used. The remaining credentials in this guide are server-side; do not create `VITE_GEMINI_API_KEY` or `VITE_BELL_SCHEDULE_SYNC_TOKEN` values.
+The Worker needs its server-side `GEMINI_API_KEY` to interpret the public newsletter.
 
 ## 1. Make the source Docs publicly exportable
 
@@ -18,59 +18,11 @@ The seeded source is:
 
 The URL remains editable in Administration → Bell schedules.
 
-## 2. Create the scheduler token and Edge Function secrets
+## 2. Configure and verify the Worker
 
-Generate a high-entropy token with a password manager or a cryptographic random generator. Keep one identical value for the Edge Function and Vault scheduler call.
+Set `GEMINI_API_KEY` for the Worker environment being tested. The five-minute Cloudflare Cron Trigger calls the due check in-process. Signed-in administrators can preview or run a sync from the site. [API configuration](../cloudflare/api-worker/README.md)
 
-Set the scheduler secret using the Supabase Dashboard or CLI:
-
-```bash
-supabase secrets set BELL_SCHEDULE_SYNC_TOKEN=replace-with-long-random-token
-```
-
-The existing `GEMINI_API_KEY` secret is reused. Supabase documents function secret management at [Environment Variables](https://supabase.com/docs/guides/functions/secrets). Never commit a secrets file.
-
-## 3. Store the matching scheduler values in Vault
-
-In the production Supabase SQL editor, create the two Vault values used by the fixed five-minute cron check:
-
-```sql
-select vault.create_secret(
-  'https://YOUR-PROJECT-REF.supabase.co',
-  'bell_schedule_project_url'
-);
-
-select vault.create_secret(
-  'THE-SAME-LONG-RANDOM-TOKEN',
-  'bell_schedule_sync_token'
-);
-```
-
-If either name already exists, update that secret in Vault rather than creating a duplicate. The scheduler follows Supabase's supported [`pg_cron` + `pg_net` pattern](https://supabase.com/docs/guides/functions/schedule-functions). The token is sent only in the `x-bell-schedule-sync-token` header.
-
-## 4. Apply, deploy, and verify
-
-Apply the database migration, then deploy the function:
-
-```bash
-supabase db push
-supabase functions deploy bell-schedule-sync
-```
-
-The function has `verify_jwt=false` in `supabase/config.toml` because it supports two explicit authorization paths:
-
-- Admin requests validate the bearer user and call the database's admin check.
-- Cron requests require the private scheduler token.
-
-Check that the five-minute job exists:
-
-```sql
-select jobname, schedule, active
-from cron.job
-where jobname = 'bell-schedule-sync-due-check';
-```
-
-Then open Administration → **Bell schedules**:
+Open Administration → **Bell schedules**.
 
 1. Confirm the newsletter source URL.
 2. Click **Preview now**. A successful preview proves the public text export is readable, Gemini is configured, and the structured extraction passes validation. It does not change calendar dates.

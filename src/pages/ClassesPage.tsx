@@ -14,7 +14,7 @@ import { useSchedule } from '../hooks/useSchedule'
 import { demoEnrollments } from '../lib/demo-data'
 import type { ClassMemberResult, ClassSearchResult, DayType, MeetingSlot, ScheduleEnrollment } from '../lib/domain'
 import { PERIOD_NUMBERS } from '../lib/schedule'
-import { getClassMembers, searchClasses, searchGuestClasses } from '../lib/supabase/data'
+import { getClassMembers, searchClasses, searchGuestClasses } from '../lib/api/data'
 
 const demoClasses: ClassSearchResult[] = demoEnrollments.map((enrollment, index) => ({ ...enrollment.class, score: 100 - index }))
 
@@ -649,8 +649,8 @@ function AuthenticatedClassesPage() {
               icon={ImageUp}
               title="Your classes show up here"
               headingLevel={2}
-              action={<Link className="button button-primary" to="/schedule?import=1"><ImageUp aria-hidden="true" />Upload schedule</Link>}
-            >You have not joined any classes yet. Upload your schedule to find and join your classes.</EmptyState>
+              action={<Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add schedule</Link>}
+            >You have not joined any classes yet. Add your schedule to find and join your classes.</EmptyState>
           </div>
         )}
         <section className="section classes-group" aria-labelledby="classes-other-title">
@@ -680,8 +680,8 @@ function AuthenticatedClassesPage() {
             <h3 id="classes-roster-title">Students in this class</h3>
             <div className="classes-locked">
               <LockKeyhole aria-hidden="true" />
-              <p>Upload your schedule to see which classmates share your courses.</p>
-              <Link className="button button-primary" to="/schedule?import=1"><ImageUp aria-hidden="true" />Upload schedule</Link>
+              <p>Add your schedule to see which classmates share your courses.</p>
+              <Link className="button button-primary" to="/schedule"><ImageUp aria-hidden="true" />Add schedule</Link>
             </div>
           </section>}
       </ClassDetail> : <EmptyState icon={Users} title="Pick a class" centered>Choose a class to see who’s in it. Students only appear when their privacy settings allow it.</EmptyState>}

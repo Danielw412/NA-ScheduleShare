@@ -1,0 +1,179 @@
+# NA ScheduleShare API: the whole backend.
+#   - Durable Object `ScheduleShareDatabase` (SQLite): all data and business rules
+#   - R2 bucket: profile pictures
+#   - Cron Triggers: bell-schedule sync check, daily retention
+#   - Email: password-reset messages, sent through Resend
+# Password hashing runs in the browser. See README.md for limits on imports and preview rendering.
+# Deployment and secrets: see cloudflare/api-worker/README.md.
+
+name = "na-scheduleshare-api"
+main = "src/index.ts"
+compatibility_date = "2026-07-10"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+# The operator attaches the existing share hostname during cutover. Deploying
+# the API in CI must never transfer a domain owned by another Worker.
+
+[vars]
+# The public site. Used for links in emails and as the default redirect.
+SITE_URL = "https://schedule.naclubs.net/"
+# Origins whose pages may call this API and receive sign-in redirects (comma separated).
+ALLOWED_ORIGINS = "https://schedule.naclubs.net,https://danielw412.github.io"
+# Exact URL prefixes sign-in may redirect back to (comma separated).
+ALLOWED_REDIRECTS = "https://schedule.naclubs.net/,https://danielw412.github.io/NA-ScheduleShare/"
+# This Worker's own public origin, used to build the Google callback URL.
+API_ORIGIN = "https://schedule-api.naclubs.net"
+EMAIL_FROM_ADDRESS = "no-reply@naclubs.net"
+EMAIL_FROM_NAME = "NA ScheduleShare"
+# Production deploys closed unless the release workflow explicitly opens it.
+MAINTENANCE_MODE = "on"
+REQUIRE_VERIFIED_IMPORT = "on"
+SCREENSHOT_IMPORT_ENABLED = "off"
+
+[[durable_objects.bindings]]
+name = "DATABASE"
+class_name = "ScheduleShareDatabase"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ScheduleShareDatabase"]
+
+[[durable_objects.bindings]]
+name = "MEDIA"
+class_name = "ScheduleMedia"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["ScheduleMedia"]
+
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "na-scheduleshare-avatars"
+
+# Limits applied before any request reaches the database. The per-address
+# limit is deliberately generous: a school's students share a few addresses.
+[[ratelimits]]
+name = "REQUEST_LIMITER"
+namespace_id = "1001"
+[ratelimits.simple]
+limit = 3000
+period = 60
+
+# Per signed-in session.
+[[ratelimits]]
+name = "SESSION_LIMITER"
+namespace_id = "1003"
+[ratelimits.simple]
+limit = 600
+period = 60
+
+# Screenshot imports, checked before a media object starts or the upload is
+# read. The database still applies the configured per-account and per-guest
+# import quotas; these only cap bursts. Signed-in students are counted per
+# account, so a school's shared address never blocks them. Signed-out visitors
+# are counted per address, generously, for the same reason.
+[[ratelimits]]
+name = "IMPORT_ACCOUNT_LIMITER"
+namespace_id = "1005"
+[ratelimits.simple]
+limit = 6
+period = 60
+
+[[ratelimits]]
+name = "IMPORT_GUEST_LIMITER"
+namespace_id = "1007"
+[ratelimits.simple]
+limit = 30
+period = 60
+
+[triggers]
+crons = ["*/5 * * * *", "17 9 * * *"]
+
+# Share URLs and session tokens must not be retained: log explicit structured
+# events only, never automatic request paths or traces.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1.0
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+[secrets]
+required = ["SERVICE_API_KEY", "AUTH_HASH_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "RESEND_API_KEY", "MAINTENANCE_KEY"]
+
+[[rules]]
+type = "Data"
+globs = ["**/*.woff2", "**/*.png"]
+fallthrough = true
+
+# A separate copy for rehearsing the migration: its own database, bucket and hostname.
+[env.staging]
+name = "na-scheduleshare-api-staging"
+workers_dev = true
+routes = []
+
+[env.staging.vars]
+SCREENSHOT_IMPORT_ENABLED = "off"
+REQUIRE_VERIFIED_IMPORT = "off"
+SITE_URL = "http://localhost:5173/"
+ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+ALLOWED_REDIRECTS = "http://localhost:5173/,http://127.0.0.1:5173/,http://localhost:5173/NA-ScheduleShare/,http://127.0.0.1:5173/NA-ScheduleShare/"
+API_ORIGIN = ""
+EMAIL_FROM_ADDRESS = "no-reply@naclubs.net"
+EMAIL_FROM_NAME = "NA ScheduleShare (staging)"
+MAINTENANCE_MODE = "off"
+
+[[env.staging.durable_objects.bindings]]
+name = "DATABASE"
+class_name = "ScheduleShareDatabase"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["ScheduleShareDatabase"]
+
+[[env.staging.durable_objects.bindings]]
+name = "MEDIA"
+class_name = "ScheduleMedia"
+
+[[env.staging.migrations]]
+tag = "v2"
+new_sqlite_classes = ["ScheduleMedia"]
+
+[[env.staging.r2_buckets]]
+binding = "AVATARS"
+bucket_name = "na-scheduleshare-avatars-staging"
+
+[[env.staging.ratelimits]]
+name = "REQUEST_LIMITER"
+namespace_id = "1002"
+[env.staging.ratelimits.simple]
+limit = 3000
+period = 60
+
+[[env.staging.ratelimits]]
+name = "SESSION_LIMITER"
+namespace_id = "1004"
+[env.staging.ratelimits.simple]
+limit = 600
+period = 60
+
+[[env.staging.ratelimits]]
+name = "IMPORT_ACCOUNT_LIMITER"
+namespace_id = "1006"
+[env.staging.ratelimits.simple]
+limit = 6
+period = 60
+
+[[env.staging.ratelimits]]
+name = "IMPORT_GUEST_LIMITER"
+namespace_id = "1008"
+[env.staging.ratelimits.simple]
+limit = 30
+period = 60
+
+[env.staging.triggers]
+crons = ["*/5 * * * *", "17 9 * * *"]

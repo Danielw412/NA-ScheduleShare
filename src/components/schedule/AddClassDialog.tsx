@@ -26,7 +26,7 @@ import {
   sortMeetingSlots,
   validateMeetingSlots,
 } from '../../lib/schedule'
-import { classFromSearch, createClassAndEnroll, createClassAndReplaceEnrollment, enrollInClass, replaceEnrollment, searchClasses } from '../../lib/supabase/data'
+import { classFromSearch, createClassAndEnroll, createClassAndReplaceEnrollment, enrollInClass, replaceEnrollment, searchClasses } from '../../lib/api/data'
 import { normalizeTeacherLastName, teacherLastNameError } from '../../lib/teacher'
 import { Dialog } from '../ui/Dialog'
 import { SegmentedControl } from '../ui/SegmentedControl'

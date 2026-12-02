@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 const accessChangedEvent = 'scheduleshare:schedule-access-changed'
 
 vi.mock('../features/auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'viewer' }, isDemo: false }) }))
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   getVisibleSchedule: mocks.getVisibleSchedule,
   searchReportableUsers: mocks.searchReportableUsers,
   searchStudentDirectory: mocks.searchStudentDirectory,

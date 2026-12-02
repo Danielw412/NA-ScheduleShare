@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ClassSearchResult } from '../lib/domain'
-import { searchClasses, type ClassSearchInput } from '../lib/supabase/data'
+import { searchClasses, type ClassSearchInput } from '../lib/api/data'
 
 export type ClassSearchExecutor = (input: ClassSearchInput, signal?: AbortSignal) => Promise<ClassSearchResult[]>
 

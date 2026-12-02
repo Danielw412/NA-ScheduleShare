@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../../features/auth/AuthProvider', () => ({ useAuth: mocks.useAuth }))
-vi.mock('../../lib/supabase/data', () => ({ fetchSchedule: mocks.fetchSchedule, getClubPromptSettings: mocks.getClubPromptSettings }))
+vi.mock('../../lib/api/data', () => ({ fetchSchedule: mocks.fetchSchedule, getClubPromptSettings: mocks.getClubPromptSettings }))
 
 const nudgeMessage = /ScheduleShare is built by students in the NA Computer and AI Club\./
 let goTo: (path: string) => void = () => undefined

@@ -5,10 +5,10 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { demoBellScheduleWindow } from '../../lib/bellSchedule'
 import type { BellScheduleDefinition, BellScheduleSettings } from '../../lib/domain'
-import * as data from '../../lib/supabase/data'
+import * as data from '../../lib/api/data'
 import { BellScheduleAdminPanel, validateBellScheduleDraft } from './BellScheduleAdminPanel'
 
-vi.mock('../../lib/supabase/data', () => ({
+vi.mock('../../lib/api/data', () => ({
   adminArchiveBellSchedule: vi.fn(),
   adminBulkAssignSchoolDays: vi.fn(),
   adminClearSchoolDayOverrides: vi.fn(),

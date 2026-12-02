@@ -1,0 +1,1626 @@
+{
+ "none|AP Biology (CHS)": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Hon English 10": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "3565a408-166c-4f9d-94af-7d8c0ab4dacc",
+   "7e4ce41a-b073-4096-a34a-f8020042ffe6",
+   "77cd814e-fead-4e08-b744-04b6ef7fa005"
+  ]
+ },
+ "none|Acad Chemistry": {
+  "kind": "matched",
+  "course": "5da3b936-bbaa-4051-b2b4-b4ff11731a7a",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Pre-Calc Hon": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.7511111111111112,
+  "alternatives": [
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "none|Amer History": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "6790a7f1-50bc-4cc1-a5e8-78bcf8562911",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0",
+   "cce91e9e-a4d5-46a6-a4b8-a6269cdd6fbf"
+  ]
+ },
+ "none|Spanish 3": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "01036258-ab19-497a-abbf-ca2053a3c53c",
+   "02b7798a-43fa-42c5-b2fc-8aa7b5146b79",
+   "9549c493-2cf2-4ff6-96fe-5d6e14d6823d"
+  ]
+ },
+ "none|Health/PE 10": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Health & P.E. 9": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Health and Physical Education": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Comp Sci Principles": {
+  "kind": "matched",
+  "course": "8c19e03f-c129-4fff-9434-8aa1b0ba05cb",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "none|AP Comp Sci A": {
+  "kind": "matched",
+  "course": "1650f62e-c26c-4528-beb4-f3147807219d",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Mod World History": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.6759420289855073,
+  "alternatives": [
+   "1ffb3e64-985a-4417-9008-a238431234e7",
+   "5d42f150-b9e5-411d-9cdf-e979bf96a4bf",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0"
+  ]
+ },
+ "none|Bio Hon": {
+  "kind": "matched",
+  "course": "3ba6a29e-151b-4524-ae14-a0514fb791ae",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "none|Chem Acad": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.7511111111111112,
+  "alternatives": [
+   "5da3b936-bbaa-4051-b2b4-b4ff11731a7a",
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "4ab24d2b-252d-426a-b8d4-8491cc398f6c"
+  ]
+ },
+ "none|Environment Science": {
+  "kind": "matched",
+  "course": "4bd87cc5-c5e5-46ba-b575-0dc2121fbfb6",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|AP Lang": {
+  "kind": "matched",
+  "course": "0331bf28-220b-4888-b305-45632fa9029b",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|AP Calc BC": {
+  "kind": "matched",
+  "course": "8cd5640b-0cd6-4fcd-8439-9d968aad9176",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Calc 3": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.47771428571428576,
+  "alternatives": [
+   "8afac4f1-bf37-4f3f-a6e0-31f898b2c742",
+   "8cd5640b-0cd6-4fcd-8439-9d968aad9176",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "none|Precalc": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "none|Pre Calc": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "none|Algebra 2": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "c7d1e2f1-3255-44f4-be6a-71621c1f03f1",
+   "9d8972df-bae4-41d7-abcb-95ea6b617d79",
+   "2810072f-8673-4242-8502-85636178c1bb"
+  ]
+ },
+ "none|Geometry": {
+  "kind": "matched",
+  "course": "65f409ca-3e7d-4735-bd61-a54c733060b9",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|English 9": {
+  "kind": "matched",
+  "course": "9d7bf450-276f-405c-b8f6-b1e415b2b391",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|English 12 (FY)": {
+  "kind": "matched",
+  "course": "e4701162-e0ff-4fed-a235-0cc4ca551d29",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Gym": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Lunch": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "3ce1723a-abc3-4e77-b88e-709939d0bf46",
+   "0f72b2b3-78dc-4fab-8af9-872534ab93f9",
+   "18bf907e-6cab-4c04-9dc2-158f2f8550a1"
+  ]
+ },
+ "none|Lunch - NAI": {
+  "kind": "matched",
+  "course": "3ce1723a-abc3-4e77-b88e-709939d0bf46",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Lunch NASH": {
+  "kind": "matched",
+  "course": "0f72b2b3-78dc-4fab-8af9-872534ab93f9",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Study Hall": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "682beddd-49af-48bb-bebc-b0e8223d76b7",
+   "5959aa82-a12f-4c73-a232-a12fa2ef76d5",
+   "a40713ab-d5eb-4d02-a78c-9e51bd2a659c"
+  ]
+ },
+ "none|Study Hall - NASH": {
+  "kind": "matched",
+  "course": "5959aa82-a12f-4c73-a232-a12fa2ef76d5",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Study Hall NAI (Sem 1)": {
+  "kind": "matched",
+  "course": "682beddd-49af-48bb-bebc-b0e8223d76b7",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Wellness for Life (S2) 3": {
+  "kind": "matched",
+  "course": "e13dc1ec-4ac9-4b51-b5f3-6c9a416685dc",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Honors Music Production 3": {
+  "kind": "matched",
+  "course": "59160d47-21b0-40fc-9a40-51405480eb38",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Business Communications": {
+  "kind": "matched",
+  "course": "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|Business Mgmt": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.5589473684210526,
+  "alternatives": [
+   "5ee42bf5-5dce-4866-a32e-7d81b125b016",
+   "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+   "dc9a1375-4bfe-4f0a-a8be-ce7e4ec2b46f"
+  ]
+ },
+ "none|Honors Music Prod...": {
+  "kind": "matched",
+  "course": "59160d47-21b0-40fc-9a40-51405480eb38",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "none|Business Comm…": {
+  "kind": "matched",
+  "course": "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "none|AP Environmental Sci....": {
+  "kind": "matched",
+  "course": "ef542df7-e27f-4e31-9203-d9937ec506ec",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "none|Intro to Engin...": {
+  "kind": "matched",
+  "course": "169527c2-f1f5-4599-951f-b340e2a65b2f",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "none|Hon...": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.98,
+  "alternatives": [
+   "f86bdba5-6b3c-4503-9a67-df10f1773a6b",
+   "b7375439-3d3c-44f7-9af9-47aa3b6cc0e4",
+   "2810072f-8673-4242-8502-85636178c1bb"
+  ]
+ },
+ "none|A...": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.98,
+  "alternatives": [
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41",
+   "c7d1e2f1-3255-44f4-be6a-71621c1f03f1",
+   "7fa5c5d1-0161-445c-9b24-33f129abba94"
+  ]
+ },
+ "none|ap biology": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|AP  BIOLOGY": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "none|  Physics  ": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "0ad5ba09-8df6-42c3-ac1b-76fdf9002470",
+   "2bf886f4-2b9f-4ccf-971d-e60580124734"
+  ]
+ },
+ "none|physics": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "0ad5ba09-8df6-42c3-ac1b-76fdf9002470",
+   "2bf886f4-2b9f-4ccf-971d-e60580124734"
+  ]
+ },
+ "none|P.H.Y.S.I.C.S": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.27418803418803417,
+  "alternatives": [
+   "5659fc35-75c4-435d-9bab-cfed51f868ba",
+   "cf5ad421-8705-48d0-9e66-e86285b9db16",
+   "964aaa34-2321-4a36-9423-eb1bbcc132dd"
+  ]
+ },
+ "none|Art": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "43c652db-08e9-49df-99b2-4e7ca5ce8f64",
+   "72b37d6f-12e0-461a-8e27-a46e3df60d6c",
+   "57d51b10-a58c-469b-8585-e1cb68c08c1c"
+  ]
+ },
+ "none|Music": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "7b7aa03b-06b9-48f8-8548-d76bffb6a0ae",
+   "59160d47-21b0-40fc-9a40-51405480eb38",
+   "357d7923-6c05-42ea-baf5-5a8bd3ee9d51"
+  ]
+ },
+ "none|Science": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "2050e34e-e85d-49fa-bc25-9467833c241b",
+   "0f629825-44c5-4b6d-b06a-67fbbd951dfd",
+   "1650f62e-c26c-4528-beb4-f3147807219d"
+  ]
+ },
+ "none|Math": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "cf732d63-3b64-41ef-bafa-192993db167c",
+   "87a8f544-d800-4f9b-8bb1-c980aa63970c",
+   "a09a7f53-5b02-4610-a380-0d8364f10052"
+  ]
+ },
+ "none|History": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "6790a7f1-50bc-4cc1-a5e8-78bcf8562911",
+   "a7337af5-d4cf-4542-acec-84f9d9f1307e",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0"
+  ]
+ },
+ "none|Counselor": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.10666666666666669,
+  "alternatives": [
+   "42dff15a-e412-471d-90c7-84039dc3a2fc",
+   "aac5755b-4540-4f55-bfdc-d437474312a3",
+   "0cd99c79-d58f-4bdf-8230-a28f2a8578d9"
+  ]
+ },
+ "none|Homeroom": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.12444444444444443,
+  "alternatives": [
+   "2dfcb765-8410-4637-bf28-90d32cf5fd25",
+   "322f0447-36f5-4065-adaa-5b5a44763718",
+   "bdbb1367-7c54-4c0c-be19-78e28135c912"
+  ]
+ },
+ "none|Advisory": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.1476923076923077,
+  "alternatives": [
+   "b0b84fdc-442b-42c3-a03b-23a329207275",
+   "57d51b10-a58c-469b-8585-e1cb68c08c1c",
+   "44f39ac4-075b-4755-b33d-f63957f88746"
+  ]
+ },
+ "none|Zzyzx Studies": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.536923076923077,
+  "alternatives": [
+   "58f294c3-7f9a-4e68-8315-bbc6d67babd8",
+   "dc9a1375-4bfe-4f0a-a8be-ce7e4ec2b46f",
+   "d480a0e8-e674-4ed3-9d62-94ce4d6eac38"
+  ]
+ },
+ "none|x": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "f4277dcf-2af9-41f6-a3e7-6dd3aa18a030",
+   "8074ddfa-da8f-4232-8ace-9c48395e6052",
+   "fb424195-202f-42f2-a464-b8f9cce06b4e"
+  ]
+ },
+ "none|": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0,
+  "alternatives": [
+   "89a29906-485c-4921-b50b-5b8be814dd75",
+   "01e6468d-63d9-4a63-8f2a-7bb3575d01a0",
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41"
+  ]
+ },
+ "none|   ": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0,
+  "alternatives": [
+   "89a29906-485c-4921-b50b-5b8be814dd75",
+   "01e6468d-63d9-4a63-8f2a-7bb3575d01a0",
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41"
+  ]
+ },
+ "none|()": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0,
+  "alternatives": [
+   "89a29906-485c-4921-b50b-5b8be814dd75",
+   "01e6468d-63d9-4a63-8f2a-7bb3575d01a0",
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41"
+  ]
+ },
+ "none|(S1)": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0,
+  "alternatives": [
+   "89a29906-485c-4921-b50b-5b8be814dd75",
+   "01e6468d-63d9-4a63-8f2a-7bb3575d01a0",
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41"
+  ]
+ },
+ "none|Français 2": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.38836363636363636,
+  "alternatives": [
+   "8033f91d-9eda-4c6d-ad92-ee8fd36d05e9",
+   "c6dc4b16-4919-4023-a8de-2e3af9028315",
+   "f5a6d1cc-a115-45ab-b56a-3f3e599d8b2f"
+  ]
+ },
+ "none|Español III": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.13333333333333333,
+  "alternatives": [
+   "9549c493-2cf2-4ff6-96fe-5d6e14d6823d",
+   "6e2f17b4-c699-45fb-943b-85865353e1c9",
+   "6809b570-d8e7-474b-bb19-8e419d957645"
+  ]
+ },
+ "none|Señor Lab": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.13176470588235295,
+  "alternatives": [
+   "e13dc1ec-4ac9-4b51-b5f3-6c9a416685dc",
+   "8efa13a4-fcc6-4252-a806-eadad2d1e67f",
+   "f36002dd-981c-4339-9888-a75da4849ded"
+  ]
+ },
+ "none|Chem & Bio": {
+  "kind": "matched",
+  "course": "3ba6a29e-151b-4524-ae14-a0514fb791ae",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "none|Art/Design": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.6415686274509804,
+  "alternatives": [
+   "72b37d6f-12e0-461a-8e27-a46e3df60d6c",
+   "710b8ac7-dd78-4748-9b85-6e062c975ef4",
+   "4df0618b-f4dc-4586-b276-b6e195a0a5f5"
+  ]
+ },
+ "none|Introduction very very very very very very very very very very very very very very very very very very very very long course": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.0464516129032258,
+  "alternatives": [
+   "6b859108-a964-4421-b2f5-dbc093fc2e1d",
+   "5d42f150-b9e5-411d-9cdf-e979bf96a4bf",
+   "84f64ef2-4546-47fc-9c16-96ccbca25f7a"
+  ]
+ },
+ "9|AP Biology (CHS)": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Hon English 10": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "3565a408-166c-4f9d-94af-7d8c0ab4dacc",
+   "7e4ce41a-b073-4096-a34a-f8020042ffe6",
+   "77cd814e-fead-4e08-b744-04b6ef7fa005"
+  ]
+ },
+ "9|Acad Chemistry": {
+  "kind": "matched",
+  "course": "5da3b936-bbaa-4051-b2b4-b4ff11731a7a",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Pre-Calc Hon": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.7511111111111112,
+  "alternatives": [
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "9|Amer History": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "6790a7f1-50bc-4cc1-a5e8-78bcf8562911",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0",
+   "cce91e9e-a4d5-46a6-a4b8-a6269cdd6fbf"
+  ]
+ },
+ "9|Spanish 3": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "01036258-ab19-497a-abbf-ca2053a3c53c",
+   "02b7798a-43fa-42c5-b2fc-8aa7b5146b79",
+   "9549c493-2cf2-4ff6-96fe-5d6e14d6823d"
+  ]
+ },
+ "9|Health/PE 10": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Health & P.E. 9": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Health and Physical Education": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Comp Sci Principles": {
+  "kind": "matched",
+  "course": "8c19e03f-c129-4fff-9434-8aa1b0ba05cb",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "9|AP Comp Sci A": {
+  "kind": "matched",
+  "course": "1650f62e-c26c-4528-beb4-f3147807219d",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Mod World History": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.6759420289855073,
+  "alternatives": [
+   "1ffb3e64-985a-4417-9008-a238431234e7",
+   "5d42f150-b9e5-411d-9cdf-e979bf96a4bf",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0"
+  ]
+ },
+ "9|Bio Hon": {
+  "kind": "matched",
+  "course": "3ba6a29e-151b-4524-ae14-a0514fb791ae",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "9|Chem Acad": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.7511111111111112,
+  "alternatives": [
+   "5da3b936-bbaa-4051-b2b4-b4ff11731a7a",
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "4ab24d2b-252d-426a-b8d4-8491cc398f6c"
+  ]
+ },
+ "9|Environment Science": {
+  "kind": "matched",
+  "course": "4bd87cc5-c5e5-46ba-b575-0dc2121fbfb6",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|AP Lang": {
+  "kind": "matched",
+  "course": "0331bf28-220b-4888-b305-45632fa9029b",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|AP Calc BC": {
+  "kind": "matched",
+  "course": "8cd5640b-0cd6-4fcd-8439-9d968aad9176",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Calc 3": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.47771428571428576,
+  "alternatives": [
+   "8afac4f1-bf37-4f3f-a6e0-31f898b2c742",
+   "8cd5640b-0cd6-4fcd-8439-9d968aad9176",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "9|Precalc": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "9|Pre Calc": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "9|Algebra 2": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "c7d1e2f1-3255-44f4-be6a-71621c1f03f1",
+   "9d8972df-bae4-41d7-abcb-95ea6b617d79",
+   "2810072f-8673-4242-8502-85636178c1bb"
+  ]
+ },
+ "9|Geometry": {
+  "kind": "matched",
+  "course": "65f409ca-3e7d-4735-bd61-a54c733060b9",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|English 9": {
+  "kind": "matched",
+  "course": "9d7bf450-276f-405c-b8f6-b1e415b2b391",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|English 12 (FY)": {
+  "kind": "matched",
+  "course": "e4701162-e0ff-4fed-a235-0cc4ca551d29",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Gym": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Lunch": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.91,
+  "alternatives": [
+   "3ce1723a-abc3-4e77-b88e-709939d0bf46",
+   "0f72b2b3-78dc-4fab-8af9-872534ab93f9",
+   "18bf907e-6cab-4c04-9dc2-158f2f8550a1"
+  ]
+ },
+ "9|Lunch - NAI": {
+  "kind": "matched",
+  "course": "3ce1723a-abc3-4e77-b88e-709939d0bf46",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Lunch NASH": {
+  "kind": "matched",
+  "course": "0f72b2b3-78dc-4fab-8af9-872534ab93f9",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Study Hall": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.91,
+  "alternatives": [
+   "682beddd-49af-48bb-bebc-b0e8223d76b7",
+   "5959aa82-a12f-4c73-a232-a12fa2ef76d5",
+   "34f08fab-f29a-4b1f-81a9-4fd011fa99a5"
+  ]
+ },
+ "9|Study Hall - NASH": {
+  "kind": "matched",
+  "course": "5959aa82-a12f-4c73-a232-a12fa2ef76d5",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Study Hall NAI (Sem 1)": {
+  "kind": "matched",
+  "course": "682beddd-49af-48bb-bebc-b0e8223d76b7",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Wellness for Life (S2) 3": {
+  "kind": "matched",
+  "course": "e13dc1ec-4ac9-4b51-b5f3-6c9a416685dc",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Honors Music Production 3": {
+  "kind": "matched",
+  "course": "59160d47-21b0-40fc-9a40-51405480eb38",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Business Communications": {
+  "kind": "matched",
+  "course": "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|Business Mgmt": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.5589473684210526,
+  "alternatives": [
+   "5ee42bf5-5dce-4866-a32e-7d81b125b016",
+   "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+   "dc9a1375-4bfe-4f0a-a8be-ce7e4ec2b46f"
+  ]
+ },
+ "9|Honors Music Prod...": {
+  "kind": "matched",
+  "course": "59160d47-21b0-40fc-9a40-51405480eb38",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "9|Business Comm…": {
+  "kind": "matched",
+  "course": "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "9|AP Environmental Sci....": {
+  "kind": "matched",
+  "course": "ef542df7-e27f-4e31-9203-d9937ec506ec",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "9|Intro to Engin...": {
+  "kind": "matched",
+  "course": "169527c2-f1f5-4599-951f-b340e2a65b2f",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "9|Hon...": {
+  "kind": "matched",
+  "course": "65c59f80-f9a3-45a1-8d56-2f9d1a6cf182",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|A...": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.98,
+  "alternatives": [
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41",
+   "c7d1e2f1-3255-44f4-be6a-71621c1f03f1",
+   "7fa5c5d1-0161-445c-9b24-33f129abba94"
+  ]
+ },
+ "9|ap biology": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|AP  BIOLOGY": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "9|  Physics  ": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "0ad5ba09-8df6-42c3-ac1b-76fdf9002470",
+   "2bf886f4-2b9f-4ccf-971d-e60580124734"
+  ]
+ },
+ "9|physics": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "0ad5ba09-8df6-42c3-ac1b-76fdf9002470",
+   "2bf886f4-2b9f-4ccf-971d-e60580124734"
+  ]
+ },
+ "9|P.H.Y.S.I.C.S": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.27418803418803417,
+  "alternatives": [
+   "5659fc35-75c4-435d-9bab-cfed51f868ba",
+   "cf5ad421-8705-48d0-9e66-e86285b9db16",
+   "964aaa34-2321-4a36-9423-eb1bbcc132dd"
+  ]
+ },
+ "9|Art": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "43c652db-08e9-49df-99b2-4e7ca5ce8f64",
+   "72b37d6f-12e0-461a-8e27-a46e3df60d6c",
+   "57d51b10-a58c-469b-8585-e1cb68c08c1c"
+  ]
+ },
+ "9|Music": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "7b7aa03b-06b9-48f8-8548-d76bffb6a0ae",
+   "59160d47-21b0-40fc-9a40-51405480eb38",
+   "4f335c30-7b8b-44e0-98ca-51f82d9443b8"
+  ]
+ },
+ "9|Science": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "2050e34e-e85d-49fa-bc25-9467833c241b",
+   "0f629825-44c5-4b6d-b06a-67fbbd951dfd",
+   "1650f62e-c26c-4528-beb4-f3147807219d"
+  ]
+ },
+ "9|Math": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "cf732d63-3b64-41ef-bafa-192993db167c",
+   "87a8f544-d800-4f9b-8bb1-c980aa63970c",
+   "a09a7f53-5b02-4610-a380-0d8364f10052"
+  ]
+ },
+ "9|History": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "6790a7f1-50bc-4cc1-a5e8-78bcf8562911",
+   "a7337af5-d4cf-4542-acec-84f9d9f1307e",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0"
+  ]
+ },
+ "9|Counselor": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.10666666666666669,
+  "alternatives": [
+   "42dff15a-e412-471d-90c7-84039dc3a2fc",
+   "aac5755b-4540-4f55-bfdc-d437474312a3",
+   "0cd99c79-d58f-4bdf-8230-a28f2a8578d9"
+  ]
+ },
+ "9|Homeroom": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.12444444444444443,
+  "alternatives": [
+   "2dfcb765-8410-4637-bf28-90d32cf5fd25",
+   "322f0447-36f5-4065-adaa-5b5a44763718",
+   "bdbb1367-7c54-4c0c-be19-78e28135c912"
+  ]
+ },
+ "9|Advisory": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.1476923076923077,
+  "alternatives": [
+   "b0b84fdc-442b-42c3-a03b-23a329207275",
+   "57d51b10-a58c-469b-8585-e1cb68c08c1c",
+   "44f39ac4-075b-4755-b33d-f63957f88746"
+  ]
+ },
+ "9|Zzyzx Studies": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.536923076923077,
+  "alternatives": [
+   "58f294c3-7f9a-4e68-8315-bbc6d67babd8",
+   "dc9a1375-4bfe-4f0a-a8be-ce7e4ec2b46f",
+   "d480a0e8-e674-4ed3-9d62-94ce4d6eac38"
+  ]
+ },
+ "9|x": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "f4277dcf-2af9-41f6-a3e7-6dd3aa18a030",
+   "8074ddfa-da8f-4232-8ace-9c48395e6052",
+   "fb424195-202f-42f2-a464-b8f9cce06b4e"
+  ]
+ },
+ "9|": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "56d590d2-c959-48d3-b390-d947a91329c4",
+   "65c59f80-f9a3-45a1-8d56-2f9d1a6cf182",
+   "47de800e-4a48-42e4-b6a8-992e8a43f8fa"
+  ]
+ },
+ "9|   ": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "56d590d2-c959-48d3-b390-d947a91329c4",
+   "65c59f80-f9a3-45a1-8d56-2f9d1a6cf182",
+   "47de800e-4a48-42e4-b6a8-992e8a43f8fa"
+  ]
+ },
+ "9|()": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "56d590d2-c959-48d3-b390-d947a91329c4",
+   "65c59f80-f9a3-45a1-8d56-2f9d1a6cf182",
+   "47de800e-4a48-42e4-b6a8-992e8a43f8fa"
+  ]
+ },
+ "9|(S1)": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "56d590d2-c959-48d3-b390-d947a91329c4",
+   "65c59f80-f9a3-45a1-8d56-2f9d1a6cf182",
+   "47de800e-4a48-42e4-b6a8-992e8a43f8fa"
+  ]
+ },
+ "9|Français 2": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.38836363636363636,
+  "alternatives": [
+   "8033f91d-9eda-4c6d-ad92-ee8fd36d05e9",
+   "c6dc4b16-4919-4023-a8de-2e3af9028315",
+   "f5a6d1cc-a115-45ab-b56a-3f3e599d8b2f"
+  ]
+ },
+ "9|Español III": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.13333333333333333,
+  "alternatives": [
+   "9549c493-2cf2-4ff6-96fe-5d6e14d6823d",
+   "682beddd-49af-48bb-bebc-b0e8223d76b7",
+   "621d9993-c801-4d3f-9ac6-f9fdc4a3069d"
+  ]
+ },
+ "9|Señor Lab": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.142,
+  "alternatives": [
+   "34f08fab-f29a-4b1f-81a9-4fd011fa99a5",
+   "e13dc1ec-4ac9-4b51-b5f3-6c9a416685dc",
+   "3ce1723a-abc3-4e77-b88e-709939d0bf46"
+  ]
+ },
+ "9|Chem & Bio": {
+  "kind": "matched",
+  "course": "3ba6a29e-151b-4524-ae14-a0514fb791ae",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "9|Art/Design": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.6415686274509804,
+  "alternatives": [
+   "72b37d6f-12e0-461a-8e27-a46e3df60d6c",
+   "710b8ac7-dd78-4748-9b85-6e062c975ef4",
+   "4df0618b-f4dc-4586-b276-b6e195a0a5f5"
+  ]
+ },
+ "9|Introduction very very very very very very very very very very very very very very very very very very very very long course": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.06096774193548388,
+  "alternatives": [
+   "65c59f80-f9a3-45a1-8d56-2f9d1a6cf182",
+   "47de800e-4a48-42e4-b6a8-992e8a43f8fa",
+   "93a94c89-c174-4350-a2b0-b50ad82fadb4"
+  ]
+ },
+ "12|AP Biology (CHS)": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Hon English 10": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "3565a408-166c-4f9d-94af-7d8c0ab4dacc",
+   "7e4ce41a-b073-4096-a34a-f8020042ffe6",
+   "77cd814e-fead-4e08-b744-04b6ef7fa005"
+  ]
+ },
+ "12|Acad Chemistry": {
+  "kind": "matched",
+  "course": "5da3b936-bbaa-4051-b2b4-b4ff11731a7a",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Pre-Calc Hon": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.7511111111111112,
+  "alternatives": [
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "12|Amer History": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "6790a7f1-50bc-4cc1-a5e8-78bcf8562911",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0",
+   "cce91e9e-a4d5-46a6-a4b8-a6269cdd6fbf"
+  ]
+ },
+ "12|Spanish 3": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "01036258-ab19-497a-abbf-ca2053a3c53c",
+   "02b7798a-43fa-42c5-b2fc-8aa7b5146b79",
+   "9549c493-2cf2-4ff6-96fe-5d6e14d6823d"
+  ]
+ },
+ "12|Health/PE 10": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Health & P.E. 9": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Health and Physical Education": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Comp Sci Principles": {
+  "kind": "matched",
+  "course": "8c19e03f-c129-4fff-9434-8aa1b0ba05cb",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "12|AP Comp Sci A": {
+  "kind": "matched",
+  "course": "1650f62e-c26c-4528-beb4-f3147807219d",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Mod World History": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.6759420289855073,
+  "alternatives": [
+   "1ffb3e64-985a-4417-9008-a238431234e7",
+   "5d42f150-b9e5-411d-9cdf-e979bf96a4bf",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0"
+  ]
+ },
+ "12|Bio Hon": {
+  "kind": "matched",
+  "course": "3ba6a29e-151b-4524-ae14-a0514fb791ae",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "12|Chem Acad": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.7511111111111112,
+  "alternatives": [
+   "5da3b936-bbaa-4051-b2b4-b4ff11731a7a",
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "4ab24d2b-252d-426a-b8d4-8491cc398f6c"
+  ]
+ },
+ "12|Environment Science": {
+  "kind": "matched",
+  "course": "4bd87cc5-c5e5-46ba-b575-0dc2121fbfb6",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|AP Lang": {
+  "kind": "matched",
+  "course": "0331bf28-220b-4888-b305-45632fa9029b",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|AP Calc BC": {
+  "kind": "matched",
+  "course": "8cd5640b-0cd6-4fcd-8439-9d968aad9176",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Calc 3": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.47771428571428576,
+  "alternatives": [
+   "8afac4f1-bf37-4f3f-a6e0-31f898b2c742",
+   "8cd5640b-0cd6-4fcd-8439-9d968aad9176",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "12|Precalc": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "12|Pre Calc": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "a540c41a-0c0b-4c9d-a320-1366ce73107f",
+   "e6640333-b34d-4dae-9d01-ce771fdaf58e",
+   "8d0ea8f6-a3e6-4c5a-a70b-80f84a24f8d4"
+  ]
+ },
+ "12|Algebra 2": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "c7d1e2f1-3255-44f4-be6a-71621c1f03f1",
+   "9d8972df-bae4-41d7-abcb-95ea6b617d79",
+   "2810072f-8673-4242-8502-85636178c1bb"
+  ]
+ },
+ "12|Geometry": {
+  "kind": "matched",
+  "course": "65f409ca-3e7d-4735-bd61-a54c733060b9",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|English 9": {
+  "kind": "matched",
+  "course": "9d7bf450-276f-405c-b8f6-b1e415b2b391",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|English 12 (FY)": {
+  "kind": "matched",
+  "course": "e4701162-e0ff-4fed-a235-0cc4ca551d29",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Gym": {
+  "kind": "matched",
+  "course": "ba2c110f-084f-4027-946d-dbf1bf6541d8",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Lunch": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.91,
+  "alternatives": [
+   "0f72b2b3-78dc-4fab-8af9-872534ab93f9",
+   "3ce1723a-abc3-4e77-b88e-709939d0bf46",
+   "18bf907e-6cab-4c04-9dc2-158f2f8550a1"
+  ]
+ },
+ "12|Lunch - NAI": {
+  "kind": "matched",
+  "course": "3ce1723a-abc3-4e77-b88e-709939d0bf46",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Lunch NASH": {
+  "kind": "matched",
+  "course": "0f72b2b3-78dc-4fab-8af9-872534ab93f9",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Study Hall": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.91,
+  "alternatives": [
+   "5959aa82-a12f-4c73-a232-a12fa2ef76d5",
+   "682beddd-49af-48bb-bebc-b0e8223d76b7",
+   "020aea70-7791-401a-af4d-eb43db10421c"
+  ]
+ },
+ "12|Study Hall - NASH": {
+  "kind": "matched",
+  "course": "5959aa82-a12f-4c73-a232-a12fa2ef76d5",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Study Hall NAI (Sem 1)": {
+  "kind": "matched",
+  "course": "682beddd-49af-48bb-bebc-b0e8223d76b7",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Wellness for Life (S2) 3": {
+  "kind": "matched",
+  "course": "e13dc1ec-4ac9-4b51-b5f3-6c9a416685dc",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Honors Music Production 3": {
+  "kind": "matched",
+  "course": "59160d47-21b0-40fc-9a40-51405480eb38",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Business Communications": {
+  "kind": "matched",
+  "course": "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|Business Mgmt": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.5589473684210526,
+  "alternatives": [
+   "5ee42bf5-5dce-4866-a32e-7d81b125b016",
+   "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+   "dc9a1375-4bfe-4f0a-a8be-ce7e4ec2b46f"
+  ]
+ },
+ "12|Honors Music Prod...": {
+  "kind": "matched",
+  "course": "59160d47-21b0-40fc-9a40-51405480eb38",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "12|Business Comm…": {
+  "kind": "matched",
+  "course": "c43c1e8d-3d64-4e92-8cc5-8d4de02524ef",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "12|AP Environmental Sci....": {
+  "kind": "matched",
+  "course": "ef542df7-e27f-4e31-9203-d9937ec506ec",
+  "score": 0.98,
+  "alternatives": []
+ },
+ "12|Intro to Engin...": {
+  "kind": "matched",
+  "course": "169527c2-f1f5-4599-951f-b340e2a65b2f",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "12|Hon...": {
+  "kind": "matched",
+  "course": "88a55e47-ec31-4ea4-a79b-8bd1aaf6cef3",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|A...": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.98,
+  "alternatives": [
+   "19ac9d7f-4cbb-4b50-81a6-aceb6f580a41",
+   "c7d1e2f1-3255-44f4-be6a-71621c1f03f1",
+   "7fa5c5d1-0161-445c-9b24-33f129abba94"
+  ]
+ },
+ "12|ap biology": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|AP  BIOLOGY": {
+  "kind": "matched",
+  "course": "012856da-66fc-4aee-bf3a-399755f0c88a",
+  "score": 1,
+  "alternatives": []
+ },
+ "12|  Physics  ": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "0ad5ba09-8df6-42c3-ac1b-76fdf9002470",
+   "2bf886f4-2b9f-4ccf-971d-e60580124734"
+  ]
+ },
+ "12|physics": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "dd708587-ad9d-40d0-a32b-9cc0f26a39d3",
+   "0ad5ba09-8df6-42c3-ac1b-76fdf9002470",
+   "2bf886f4-2b9f-4ccf-971d-e60580124734"
+  ]
+ },
+ "12|P.H.Y.S.I.C.S": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.27418803418803417,
+  "alternatives": [
+   "5659fc35-75c4-435d-9bab-cfed51f868ba",
+   "cf5ad421-8705-48d0-9e66-e86285b9db16",
+   "964aaa34-2321-4a36-9423-eb1bbcc132dd"
+  ]
+ },
+ "12|Art": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "43c652db-08e9-49df-99b2-4e7ca5ce8f64",
+   "72b37d6f-12e0-461a-8e27-a46e3df60d6c",
+   "57d51b10-a58c-469b-8585-e1cb68c08c1c"
+  ]
+ },
+ "12|Music": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.91,
+  "alternatives": [
+   "357d7923-6c05-42ea-baf5-5a8bd3ee9d51",
+   "7b7aa03b-06b9-48f8-8548-d76bffb6a0ae",
+   "59160d47-21b0-40fc-9a40-51405480eb38"
+  ]
+ },
+ "12|Science": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "2050e34e-e85d-49fa-bc25-9467833c241b",
+   "0f629825-44c5-4b6d-b06a-67fbbd951dfd",
+   "1650f62e-c26c-4528-beb4-f3147807219d"
+  ]
+ },
+ "12|Math": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "cf732d63-3b64-41ef-bafa-192993db167c",
+   "87a8f544-d800-4f9b-8bb1-c980aa63970c",
+   "a09a7f53-5b02-4610-a380-0d8364f10052"
+  ]
+ },
+ "12|History": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "6790a7f1-50bc-4cc1-a5e8-78bcf8562911",
+   "a7337af5-d4cf-4542-acec-84f9d9f1307e",
+   "edaed39f-7c85-4ea7-81bb-6e6c0ae05fe0"
+  ]
+ },
+ "12|Counselor": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.10666666666666669,
+  "alternatives": [
+   "42dff15a-e412-471d-90c7-84039dc3a2fc",
+   "aac5755b-4540-4f55-bfdc-d437474312a3",
+   "5d64648b-358d-441c-9daf-6be9cf6bb03c"
+  ]
+ },
+ "12|Homeroom": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.12444444444444443,
+  "alternatives": [
+   "2dfcb765-8410-4637-bf28-90d32cf5fd25",
+   "322f0447-36f5-4065-adaa-5b5a44763718",
+   "bdbb1367-7c54-4c0c-be19-78e28135c912"
+  ]
+ },
+ "12|Advisory": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.1476923076923077,
+  "alternatives": [
+   "b0b84fdc-442b-42c3-a03b-23a329207275",
+   "57d51b10-a58c-469b-8585-e1cb68c08c1c",
+   "44f39ac4-075b-4755-b33d-f63957f88746"
+  ]
+ },
+ "12|Zzyzx Studies": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.536923076923077,
+  "alternatives": [
+   "58f294c3-7f9a-4e68-8315-bbc6d67babd8",
+   "dc9a1375-4bfe-4f0a-a8be-ce7e4ec2b46f",
+   "020aea70-7791-401a-af4d-eb43db10421c"
+  ]
+ },
+ "12|x": {
+  "kind": "ambiguous",
+  "course": null,
+  "score": 0.88,
+  "alternatives": [
+   "f4277dcf-2af9-41f6-a3e7-6dd3aa18a030",
+   "8074ddfa-da8f-4232-8ace-9c48395e6052",
+   "fb424195-202f-42f2-a464-b8f9cce06b4e"
+  ]
+ },
+ "12|": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "1f6b2d4f-1d29-410f-95c6-8eb1e7439593",
+   "5d64648b-358d-441c-9daf-6be9cf6bb03c",
+   "8bb15409-a459-497d-9905-865bfe99c2bc"
+  ]
+ },
+ "12|   ": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "1f6b2d4f-1d29-410f-95c6-8eb1e7439593",
+   "5d64648b-358d-441c-9daf-6be9cf6bb03c",
+   "8bb15409-a459-497d-9905-865bfe99c2bc"
+  ]
+ },
+ "12|()": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "1f6b2d4f-1d29-410f-95c6-8eb1e7439593",
+   "5d64648b-358d-441c-9daf-6be9cf6bb03c",
+   "8bb15409-a459-497d-9905-865bfe99c2bc"
+  ]
+ },
+ "12|(S1)": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.03,
+  "alternatives": [
+   "1f6b2d4f-1d29-410f-95c6-8eb1e7439593",
+   "5d64648b-358d-441c-9daf-6be9cf6bb03c",
+   "8bb15409-a459-497d-9905-865bfe99c2bc"
+  ]
+ },
+ "12|Français 2": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.38836363636363636,
+  "alternatives": [
+   "8033f91d-9eda-4c6d-ad92-ee8fd36d05e9",
+   "c6dc4b16-4919-4023-a8de-2e3af9028315",
+   "f5a6d1cc-a115-45ab-b56a-3f3e599d8b2f"
+  ]
+ },
+ "12|Español III": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.13333333333333333,
+  "alternatives": [
+   "9549c493-2cf2-4ff6-96fe-5d6e14d6823d",
+   "6e2f17b4-c699-45fb-943b-85865353e1c9",
+   "6809b570-d8e7-474b-bb19-8e419d957645"
+  ]
+ },
+ "12|Señor Lab": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.1366666666666667,
+  "alternatives": [
+   "020aea70-7791-401a-af4d-eb43db10421c",
+   "e13dc1ec-4ac9-4b51-b5f3-6c9a416685dc",
+   "5d64648b-358d-441c-9daf-6be9cf6bb03c"
+  ]
+ },
+ "12|Chem & Bio": {
+  "kind": "matched",
+  "course": "3ba6a29e-151b-4524-ae14-a0514fb791ae",
+  "score": 0.88,
+  "alternatives": []
+ },
+ "12|Art/Design": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.6415686274509804,
+  "alternatives": [
+   "72b37d6f-12e0-461a-8e27-a46e3df60d6c",
+   "710b8ac7-dd78-4748-9b85-6e062c975ef4",
+   "4df0618b-f4dc-4586-b276-b6e195a0a5f5"
+  ]
+ },
+ "12|Introduction very very very very very very very very very very very very very very very very very very very very long course": {
+  "kind": "unresolved",
+  "course": null,
+  "score": 0.0635483870967742,
+  "alternatives": [
+   "4ec89b1b-42a4-48d9-8f81-77ad6b865a52",
+   "0c57d910-f02c-451e-88e3-d6215536527c",
+   "88a55e47-ec31-4ea4-a79b-8bd1aaf6cef3"
+  ]
+ }
+}

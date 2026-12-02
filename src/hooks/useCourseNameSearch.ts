@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CourseNameSearchResult } from '../lib/domain'
-import { searchCourseNames } from '../lib/supabase/data'
+import { searchCourseNames } from '../lib/api/data'
 
 export type CourseNameSearchExecutor = (query: string, signal?: AbortSignal) => Promise<CourseNameSearchResult[]>
 

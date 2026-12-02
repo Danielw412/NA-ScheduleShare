@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   adminSetAppIssueIngest: vi.fn(),
 }))
 
-vi.mock('../../lib/supabase/data', () => mocks)
+vi.mock('../../lib/api/data', () => mocks)
 
 const issue: AppIssueDetail = {
   id: 'issue-1', fingerprint: 'web-3f9a1c07d2e4b8', source: 'web', level: 'error',
@@ -26,7 +26,7 @@ const issue: AppIssueDetail = {
   events: [{
     event_id: '8f3a2c1d9b7e4f60a1b2c3d4e5f60718', level: 'error', message: "TypeError: Cannot read properties of undefined (reading 'map')", exception_type: 'TypeError', user_id: null,
     stacktrace: [{ function: 'renderRows', filename: 'assets/ClassesPage.js', lineno: 1, colno: 4812, in_app: true }],
-    breadcrumbs: [{ timestamp: 1, category: 'http', message: 'POST /rest/v1/rpc/search_classes', level: 'warning', data: { status: 500 } }],
+    breadcrumbs: [{ timestamp: 1, category: 'http', message: 'POST /rpc/search_classes', level: 'warning', data: { status: 500 } }],
     tags: { boundary: 'route' },
     context: { route: '/classes/:id', release: 'b6f142c' },
     created_at: '2026-10-16T12:00:00Z',
@@ -78,7 +78,7 @@ describe('IssuesPanel', () => {
     await user.click(await screen.findByRole('button', { name: /Cannot read properties/ }))
     const dialog = await screen.findByRole('dialog', { name: /Cannot read properties/ })
     expect(await within(dialog).findByText('renderRows')).toBeInTheDocument()
-    expect(within(dialog).getByText('POST /rest/v1/rpc/search_classes')).toBeInTheDocument()
+    expect(within(dialog).getByText('POST /rpc/search_classes')).toBeInTheDocument()
     expect(within(dialog).getByText('8F3A2C1D')).toBeInTheDocument()
     expect(within(dialog).getByText('Open, regressed')).toBeInTheDocument()
 

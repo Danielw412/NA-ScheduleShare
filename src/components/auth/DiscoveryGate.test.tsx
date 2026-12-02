@@ -18,7 +18,7 @@ describe('DiscoveryGate', () => {
     render(<MemoryRouter><DiscoveryGate><p>Private discovery</p></DiscoveryGate></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Add your schedule to find classmates' })).toBeInTheDocument()
     expect(screen.getByText(/privacy settings still apply/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Upload schedule' })).toHaveAttribute('href', '/schedule?import=1')
+    expect(screen.getByRole('link', { name: 'Add schedule' })).toHaveAttribute('href', '/schedule')
     expect(screen.queryByText('Private discovery')).not.toBeInTheDocument()
   })
 
@@ -27,7 +27,7 @@ describe('DiscoveryGate', () => {
     render(<MemoryRouter><DiscoveryGate><p>Private discovery</p></DiscoveryGate></MemoryRouter>)
     expect(screen.getByRole('status')).toHaveTextContent('Checking your schedule…')
     expect(screen.queryByText('Private discovery')).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Upload schedule' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Add schedule' })).not.toBeInTheDocument()
   })
 
   it('shows discovery once the student has a class', () => {

@@ -46,7 +46,7 @@ vi.mock('../lib/profile', () => ({
   deleteOwnAccount: mocks.deleteOwnAccount,
 }))
 
-vi.mock('../lib/supabase/data', () => ({
+vi.mock('../lib/api/data', () => ({
   recordAuthenticatedEvent: mocks.recordAuthenticatedEvent,
 }))
 
@@ -115,11 +115,11 @@ describe('ProfilePage', () => {
     renderPage()
     const file = new File([new Uint8Array([1, 2, 3])], 'avatar.png', { type: 'image/png' })
     await user.upload(screen.getByLabelText('Upload profile picture'), file)
-    await waitFor(() => expect(mocks.uploadProfilePicture).toHaveBeenCalledWith('user-1', file))
+    await waitFor(() => expect(mocks.uploadProfilePicture).toHaveBeenCalledWith(file))
     expect(await screen.findByText('Profile picture updated.')).toBeInTheDocument()
     expect(mocks.recordAuthenticatedEvent).toHaveBeenCalledWith('profile_picture_changed', 'succeeded')
     await user.click(screen.getByRole('button', { name: 'Remove picture' }))
-    await waitFor(() => expect(mocks.removeProfilePicture).toHaveBeenCalledWith('user-1'))
+    await waitFor(() => expect(mocks.removeProfilePicture).toHaveBeenCalledWith())
     expect(await screen.findByText(/Profile picture removed/)).toBeInTheDocument()
   })
 

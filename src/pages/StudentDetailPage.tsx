@@ -19,7 +19,7 @@ import {
   scheduleAccessChangedEvent,
   searchReportableUsers,
   searchStudentDirectory,
-} from '../lib/supabase/data'
+} from '../lib/api/data'
 import type { StudentNavigationState } from './StudentsPage'
 
 type AccessReason = StudentDirectoryResult['you_can_view_theirs']

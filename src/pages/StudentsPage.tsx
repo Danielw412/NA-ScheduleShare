@@ -17,7 +17,7 @@ import {
   requestScheduleAccess,
   scheduleAccessChangedEvent,
   searchStudentDirectory,
-} from '../lib/supabase/data'
+} from '../lib/api/data'
 
 const demoClassmates: ClassmateResult[] = [
   { student_id: '40000000-0000-4000-8000-000000000001', full_name: 'Alex Morgan', grade: 11, privacy_setting: 'classmates', shared_course_names: ['AP Language', 'Academic Chemistry', 'Honors Algebra 2'], can_view_schedule: true },

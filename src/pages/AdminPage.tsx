@@ -16,8 +16,8 @@ import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
 import type { AcademicTerm, AdminClassRecord, AdminCourseNameRecord, AdminReportRecord, AdminScheduleEngineJob, AdminUserRecord, MeetingSlot } from '../lib/domain'
 import { adminRemoveProfilePicture } from '../lib/profile'
-import { supabase } from '../lib/supabase/client'
-import { adminListClasses, adminListCourseNames, adminListReports, adminListScheduleEngineJobs, adminListUsers, adminUpdateClass, callAdminAction, isCurrentUserSuperAdmin } from '../lib/supabase/data'
+import { apiClient } from '../lib/api/client'
+import { adminListClasses, adminListCourseNames, adminListReports, adminListScheduleEngineJobs, adminListUsers, adminUpdateClass, callAdminAction, isCurrentUserSuperAdmin } from '../lib/api/data'
 
 // Panels other modules and tests import from the page.
 export { ClubPromptPanel, HomepageStatisticPanel } from '../components/admin/AdminSettingsPanels'
@@ -270,7 +270,7 @@ export function AdminPage() {
   const [classes, setClasses] = useState<AdminClassRecord[]>(isDemo ? demoClasses : [])
   const [courseNames, setCourseNames] = useState<AdminCourseNameRecord[]>(isDemo ? demoCourseNames : [])
   const [engineJobs, setEngineJobs] = useState<AdminScheduleEngineJob[]>(isDemo ? demoEngineJobs : [])
-  const [loaded, setLoaded] = useState(isDemo || !supabase)
+  const [loaded, setLoaded] = useState(isDemo || !apiClient)
   const [loading, setLoading] = useState(false)
   const [isSuperAdmin, setIsSuperAdmin] = useState(false)
   const [avatarRevision, setAvatarRevision] = useState(0)
@@ -295,7 +295,7 @@ export function AdminPage() {
   const openReportCount = reports.filter((report) => report.status === 'open' || report.status === 'in_review').length
 
   const load = useCallback(async () => {
-    if (isDemo || !supabase) return
+    if (isDemo || !apiClient) return
     setLoading(true)
     try {
       const [nextUsers, nextReports, nextClasses, nextCourseNames, nextEngineJobs] = await Promise.all([

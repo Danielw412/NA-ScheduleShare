@@ -31,7 +31,7 @@ import {
   adminUnlockSchoolDayOverrides,
   adminUpdateBellScheduleSettings,
   invokeBellScheduleSync,
-} from '../../lib/supabase/data'
+} from '../../lib/api/data'
 
 const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 
