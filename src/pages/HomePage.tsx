@@ -313,12 +313,19 @@ function SchedulePreview() {
 }
 
 function HowItWorks() {
+  const importEnabled = import.meta.env.VITE_SCREENSHOT_IMPORT_ENABLED === 'on'
   return (
     <section className="home-steps" aria-labelledby="home-steps-title">
       <h2 id="home-steps-title">How it works</h2>
       <ol>
-        <li><span className="home-step-number" aria-hidden="true">1</span><div><h3>Screenshot your schedule</h3><p>Take a picture of your schedule from the school portal, or add classes one at a time.</p></div></li>
-        <li><span className="home-step-number" aria-hidden="true">2</span><div><h3>Check your classes</h3><p>ScheduleShare reads the screenshot and matches each class to the course catalog. You confirm anything unclear.</p></div></li>
+        <li><span className="home-step-number" aria-hidden="true">1</span><div>
+          <h3>{importEnabled ? 'Screenshot your schedule' : 'Open your school schedule'}</h3>
+          <p>{importEnabled ? 'Take a picture of your schedule from the school portal, or add classes one at a time.' : 'Find your courses, teachers, and periods in the school portal.'}</p>
+        </div></li>
+        <li><span className="home-step-number" aria-hidden="true">2</span><div>
+          <h3>{importEnabled ? 'Check your classes' : 'Add your classes'}</h3>
+          <p>{importEnabled ? 'ScheduleShare reads the screenshot and matches each class to the course catalog. You confirm anything unclear.' : 'Sign in to ScheduleShare, choose a period, and add the class that meets then.'}</p>
+        </div></li>
         <li><span className="home-step-number" aria-hidden="true">3</span><div><h3>See who’s with you</h3><p>Every period shows the classmates who share it, and you choose who can see your schedule.</p></div></li>
       </ol>
     </section>

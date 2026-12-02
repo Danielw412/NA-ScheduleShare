@@ -38,6 +38,8 @@ Lunch and Study Hall use additional rules that are easy to miss:
 
 ### AI screenshot importing
 
+Screenshot uploads are paused for the Cloudflare cutover. Students can add classes manually on the Schedule page. The features below apply when uploads are enabled.
+
 - Import one to three PNG, JPEG, or WebP PowerSchool screenshots, up to 10 MB each
 - Add images through file selection, drag-and-drop, or clipboard paste
 - Use the Cloudflare `schedule-import` route and Google Gemini to extract classes, semesters, A/B days, periods, and teachers
@@ -47,7 +49,7 @@ Lunch and Study Hall use additional rules that are easy to miss:
 - Replace the existing schedule atomically after validation so a failed import cannot leave a partially replaced schedule
 - Keep uploaded images in request memory only; ScheduleShare does not store the screenshot files
 
-Guests can use the importer before creating an account. A clean guest import becomes a local schedule preview, shows only an aggregate count of students who share classes, and remains in the browser during account creation. After onboarding, the draft is saved automatically when the new account does not already have a schedule.
+When uploads are enabled, guests can use the importer before creating an account. A clean guest import becomes a local schedule preview, shows only an aggregate count of students who share classes, and remains in the browser during account creation. After onboarding, the draft is saved automatically when the new account does not already have a schedule.
 
 ### Students, privacy, and access requests
 

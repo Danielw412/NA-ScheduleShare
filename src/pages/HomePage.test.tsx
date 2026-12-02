@@ -128,6 +128,8 @@ describe('HomePage balanced layout', () => {
     expect(screen.getByRole('link', { name: /Schedule Engine/ })).toHaveAttribute('href', '/schedule-engine')
     expect(screen.getByText('Want classes with friends? See what your schedule would look like if you replace courses.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How it works' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Add your classes' })).toBeInTheDocument()
+    expect(screen.queryByText(/screenshot/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Join the NA Computer and AI Club' })).not.toBeInTheDocument()
   })
 

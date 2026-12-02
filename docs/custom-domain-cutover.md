@@ -41,7 +41,7 @@ Check all of the following:
 - `https://schedule.naclubs.net/` loads with no missing CSS or images.
 - Google sign-in returns to `https://schedule.naclubs.net/`.
 - Email/password sign-in works.
-- Screenshot import succeeds.
+- Students can add a class manually while screenshot uploads are paused. The Schedule page offers manual entry, and the API returns HTTP 503 for a new screenshot import.
 - A generated share link starts with `https://schedule-api.naclubs.net/share/` and redirects into ScheduleShare.
 - GitHub Pages shows HTTPS enforcement enabled.
 

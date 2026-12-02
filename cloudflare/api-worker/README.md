@@ -92,7 +92,7 @@ Variables are in `wrangler.toml`. Secrets (set with `wrangler secret put`):
 None of these belong in frontend code or `VITE_*` variables. The site needs
 only `VITE_API_URL` (this Worker's public URL).
 
-Screenshot import is paused. Manual class entry and review of previously imported drafts stay available. To reopen uploads, configure the Gemini key, set the Worker's `SCREENSHOT_IMPORT_ENABLED` to `on`, and rebuild the frontend with `VITE_SCREENSHOT_IMPORT_ENABLED=on`.
+Screenshot import is paused. Manual class entry and review of previously imported drafts stay available. To reopen uploads, configure the Gemini key, change the production `SCREENSHOT_IMPORT_ENABLED` in `wrangler.toml` to `on`, and deploy the Worker. Confirm a test account can import a sample screenshot before setting the GitHub Pages variable `VITE_SCREENSHOT_IMPORT_ENABLED=on` and deploying Pages. To pause again, deploy the Worker with the flag off, then deploy Pages with its variable off. The API rejects new uploads even from open tabs. Keep the Gemini key if automatic bell detection uses it.
 
 ## Layout
 
