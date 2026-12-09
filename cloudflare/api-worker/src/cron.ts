@@ -1,6 +1,7 @@
 import { backend, type AppEnv } from './env'
 import { pruneStoredPreviews } from './share/previews'
 import { retryPictureDeletes } from './routes/avatars'
+import { reconcileStoredObjects, storage } from './storage/bucket'
 
 /**
  * Scheduled work (Cron Triggers in `wrangler.toml`). These replace the
@@ -26,8 +27,10 @@ const jobs: Record<string, Job[]> = {
       if (!result.ok) throw new Error(`prune_app_issues failed: ${result.error.code}`)
     },
     // Share preview images in R2 not written for 30 days (at most 500 per run; never throws).
-    async (env) => { await pruneStoredPreviews(env.AVATARS) },
+    async (env) => { await pruneStoredPreviews(storage(env)) },
     async (env) => { await retryPictureDeletes(env) },
+    // Keeps the record of stored bytes behind the R2 free-tier limit accurate (never throws).
+    async (env) => { await reconcileStoredObjects(env) },
   ],
 }
 

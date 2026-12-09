@@ -704,8 +704,13 @@ function assertNoDanglingReferences(db: Db): void {
 // ------------------------------------------------------------------ while importing
 
 /** The backend operations the import itself uses; every other one is refused while an import is in progress. */
+/**
+ * Operations the database accepts while an import is in progress: the import
+ * itself, and the R2 free-tier accounting its picture uploads need, which
+ * uses only internal tables the import neither copies nor replaces.
+ */
 export function isImportOperation(method: string): boolean {
-  return method.startsWith('dataImport')
+  return method.startsWith('dataImport') || method === 'r2Reserve' || method === 'r2Forget'
 }
 
 // ------------------------------------------------------------------ checksum

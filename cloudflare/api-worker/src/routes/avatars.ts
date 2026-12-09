@@ -1,6 +1,7 @@
 import { isUuid } from '../core/values'
 import { backend, type AppEnv } from '../env'
 import { bearerToken, boundedBody, corsHeaders, failure, json } from '../http/respond'
+import { storage, StorageLimitError, type GuardedBucket, type GuardedPutOptions } from '../storage/bucket'
 
 /**
  * Profile pictures, stored in R2 under each user's prefix. SQLite selects the
@@ -26,7 +27,7 @@ export function avatarKey(userId: string): string {
 // An R2 upload receives its own key. SQLite publishes its location only after R2 accepts the bytes.
 export const PICTURE_OBJECT = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(?:avatar|pictures\/[0-9a-f-]{36})$/
 
-export function putNewPicture(bucket: R2Bucket, key: string, bytes: ArrayBuffer, options: R2PutOptions) {
+export function putNewPicture(bucket: Pick<GuardedBucket, 'put'>, key: string, bytes: ArrayBuffer, options: GuardedPutOptions) {
   return bucket.put(key, bytes, { ...options, onlyIf: { etagDoesNotMatch: '*' } })
 }
 
@@ -34,11 +35,12 @@ export async function deleteRetiredPictures(env: AppEnv, keys: string[]): Promis
   if (!keys.length) return
   const cleanup = await backend(env, 'dataImportPictureCleanup', keys)
   const deleted = cleanup.filter(row => row.state === 'delete').map(row => row.object_key)
-  if (deleted.length) await env.AVATARS.delete(deleted)
+  const bucket = storage(env)
+  if (deleted.length) await bucket.delete(deleted)
   // A PUT may still be in flight. Leaving an empty object at this unique key makes its
   // If-None-Match precondition fail, even if the uploader never returns to do cleanup.
   for (const row of cleanup) {
-    if (row.state === 'cancel') await env.AVATARS.put(row.object_key, new ArrayBuffer(0), { customMetadata: { canceledUpload: '1' } })
+    if (row.state === 'cancel') await bucket.put(row.object_key, new ArrayBuffer(0), { customMetadata: { canceledUpload: '1' } })
   }
   await backend(env, 'dataImportPicturesDeleted', keys)
 }
@@ -56,9 +58,10 @@ export async function retryPictureDeletes(env: AppEnv): Promise<number> {
 
 /** Account removal includes any unreachable versions left by an interrupted upload. */
 export async function deleteAccountPictures(env: AppEnv, userId: string): Promise<void> {
+  const bucket = storage(env)
   let cursor: string | undefined
   do {
-    const page: R2Objects = await env.AVATARS.list({ prefix: `${userId}/pictures/`, cursor })
+    const page: R2Objects = await bucket.list({ prefix: `${userId}/pictures/`, cursor })
     await deleteRetiredPictures(env, page.objects.filter(object => object.size > 0).map(object => object.key))
     cursor = page.truncated ? page.cursor : undefined
   } while (cursor)
@@ -75,9 +78,23 @@ export function sniffImageType(bytes: Uint8Array): 'image/png' | 'image/jpeg' | 
   return null
 }
 
+/** The answer while the day's free R2 reads are used up: the site shows initials instead. */
+function storageLimitedPicture(request: Request, env: AppEnv): Response {
+  return new Response(null, {
+    status: 503,
+    headers: { 'Cache-Control': 'no-store', 'Retry-After': '3600', 'X-Content-Type-Options': 'nosniff', ...corsHeaders(request, env) },
+  })
+}
+
 async function readAvatar(request: Request, env: AppEnv, userId: string): Promise<Response> {
   const key = await backend(env, 'avatarLocation', userId)
-  const object = key ? await env.AVATARS.get(key, { onlyIf: request.headers }) : null
+  let object: R2ObjectBody | R2Object | null
+  try {
+    object = key ? await storage(env).get(key, { onlyIf: request.headers }) : null
+  } catch (error) {
+    if (error instanceof StorageLimitError) return storageLimitedPicture(request, env)
+    throw error
+  }
   const headers = new Headers({
     'Cache-Control': 'public, max-age=60',
     'X-Content-Type-Options': 'nosniff',
@@ -114,8 +131,21 @@ async function uploadAvatar(request: Request, env: AppEnv): Promise<Response> {
     if (!buffer.byteLength) return failure(request, env, 400, 'empty_file', 'The selected image is empty.')
     return failure(request, env, 415, 'unsupported_image', 'Use a PNG, JPEG, or WebP image.')
   }
+  let stored: R2Object | null
   try {
-    const stored = await putNewPicture(env.AVATARS, key, buffer, { httpMetadata: { contentType, cacheControl: 'public, max-age=60' } })
+    stored = await putNewPicture(storage(env), key, buffer, { httpMetadata: { contentType, cacheControl: 'public, max-age=60' }, uploader: userId })
+  } catch (error) {
+    // Refused before anything was sent to R2, so no write can still arrive at this key.
+    if (error instanceof StorageLimitError) {
+      await backend(env, 'dataImportForgetUnsentPicture', key)
+      return error.reason === 'account_uploads'
+        ? failure(request, env, 429, 'picture_upload_limit', 'You’ve changed your profile picture many times today. Try again tomorrow.')
+        : failure(request, env, 503, 'storage_limit', 'Profile picture uploads are paused for now to stay within the free storage plan. Try again tomorrow.', { 'Retry-After': '3600' })
+    }
+    await discardUpload(env, userId, key)
+    throw error
+  }
+  try {
     if (!stored) return failure(request, env, 409, 'upload_canceled', 'This upload was canceled. Please start a new upload.')
     const published = await backend(env, 'publishAvatar', token, userId, key)
     if (!published.accepted) {

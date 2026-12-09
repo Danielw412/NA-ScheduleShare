@@ -2,12 +2,13 @@ import { backend, type AppEnv } from '../../env'
 import type { FunctionLogger } from '../../observability'
 import { PREVIEW_PREFIX } from '../../share/previews'
 import { deleteRetiredPictures, PICTURE_OBJECT } from '../../routes/avatars'
+import { storage, type GuardedBucket } from '../../storage/bucket'
 import type { FunctionResult } from '../deleteAccount/core'
 import { handleSiteReset, type SiteResetDependencies, type SiteResetRequest, type StoredFiles } from './core'
 
 /**
  * Wires site-reset and its preview to the Worker: access through the session,
- * the files in the `AVATARS` R2 bucket, and the database reset through the
+ * the files in the R2 bucket (`storage(env)`), and the database reset through the
  * server-only `service_reset_site_data`.
  */
 
@@ -18,7 +19,7 @@ export const SITE_RESET_PREVIEW_FUNCTION = 'site-reset-preview'
 export const MAX_STORAGE_LIST_PAGES = 50
 const DELETE_BATCH = 1000
 
-export type StorageBucket = Pick<R2Bucket, 'list' | 'delete'>
+export type StorageBucket = Pick<GuardedBucket, 'list' | 'delete'>
 
 export class StorageTooLargeError extends Error {
   constructor() {
@@ -59,7 +60,7 @@ export function siteResetDependencies(env: AppEnv, logger?: Pick<FunctionLogger,
       const access = await backend(env, 'access', token)
       return access ? { userId: access.userId, superAdmin: access.superAdmin } : null
     },
-    listStoredFiles: () => listStoredFiles(env.AVATARS),
+    listStoredFiles: () => listStoredFiles(storage(env)),
     deleteStoredFiles: (keys) => deleteStoredFiles(env, keys),
     resetDatabase: async (actorId, confirmation) => {
       const result = await backend(env, 'callInternal', 'service_reset_site_data', { p_actor_id: actorId, p_confirmation: confirmation })
@@ -92,7 +93,7 @@ export async function siteResetPreviewRequest(env: AppEnv, token: string | null,
   const rows = Array.isArray(preview.value) ? preview.value as Record<string, unknown>[] : []
   let files: StoredFiles
   try {
-    files = await listStoredFiles(env.AVATARS)
+    files = await listStoredFiles(storage(env))
   } catch (error) {
     logStep(logger, 'site_reset_preview_step_failed', 'list_files', error)
     return { status: 500, body: { error: 'site_reset_preview_failed', message: 'The reset preview could not count profile pictures. Try again.' } }

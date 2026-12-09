@@ -55,6 +55,10 @@ import {
 import type { PasswordCredential } from './auth/password'
 import { removeAccount } from './domain/admin/accountRemoval'
 import { pendingPicture, pictureObject, retirePicture, retirePictures, selectPicture, startPicture } from './tables/profilePictures'
+import {
+  forgetR2Objects, pruneR2Usage, r2Usage, reconcileR2Page, reserveR2,
+  type ListedObject, type R2Decision, type R2Reservation, type R2UsageReport,
+} from './storage/budget'
 
 /**
  * The backend as the Worker sees it: every operation is one synchronous call
@@ -295,6 +299,36 @@ export class Backend {
 
   pruneAuthState(): void {
     this.internal((ctx) => pruneAuthState(ctx))
+  }
+
+  // ------------------------------------------------------------ R2 free-tier budget (src/storage/budget.ts)
+
+  /** Reserves one R2 operation before the Worker performs it, or refuses it. */
+  r2Reserve(request: R2Reservation): R2Decision {
+    const logRefusals = !importStatus(this.db).inProgress
+    return this.internal((ctx) => reserveR2(ctx, request, { logRefusals }))
+  }
+
+  /** Records objects the Worker has deleted. */
+  r2Forget(keys: string[]): void {
+    this.internal((ctx) => forgetR2Objects(ctx, keys))
+  }
+
+  /** The database's current time, which a reconciliation run compares ledger rows against. */
+  r2ReconcileBegin(): string {
+    return this.internal((ctx) => ctx.now)
+  }
+
+  r2ReconcilePage(page: ListedObject[], after: string | null, through: string | null, listedAt: string): void {
+    this.internal((ctx) => reconcileR2Page(ctx, page, after, through, listedAt))
+  }
+
+  /** Today's R2 use against its limits; also drops old usage rows. */
+  r2Usage(): R2UsageReport {
+    return this.internal((ctx) => {
+      pruneR2Usage(ctx)
+      return r2Usage(ctx)
+    })
   }
 
   // ------------------------------------------------------------ production data import (maintenance mode only; see routes/adminImport.ts)

@@ -1,3 +1,4 @@
+import type { GuardedBucket } from '../storage/bucket'
 import type { PublicScheduleShare } from './data'
 import { PREVIEW_RENDERER_VERSION, previewSvg, renderPreviewPng } from './render'
 import unavailablePreview from './unavailable-preview.png'
@@ -10,7 +11,7 @@ import unavailablePreview from './unavailable-preview.png'
  *   by `scripts/render-unavailable-share-preview.mjs` and bundled as a Data
  *   module: nothing is rendered for unknown, revoked or malformed tokens.
  * - An available share is rendered once per distinct picture and stored in R2
- *   (the `AVATARS` bucket) under `share-previews/<sha256>.png`, where the hash
+ *   (`storage(env)`) under `share-previews/<sha256>.png`, where the hash
  *   covers the SVG and `PREVIEW_RENDERER_VERSION`. Later requests stream the
  *   stored file. The caller has already decided availability from the
  *   database, so revoking a link takes effect immediately.
@@ -31,7 +32,7 @@ const PREVIEW_PRUNE_MAX_PAGES = 10
 export type PreviewPng = Uint8Array<ArrayBuffer>
 export type PreviewRenderer = (share: PublicScheduleShare) => Promise<PreviewPng>
 
-/** Where rendered previews are kept. In the Worker: `r2PreviewStore(env.AVATARS)`. */
+/** Where rendered previews are kept. In the Worker: `r2PreviewStore(storage(env))`. */
 export interface PreviewStore {
   get(key: string): Promise<ReadableStream | PreviewPng | null>
   put(key: string, png: PreviewPng): Promise<void>
@@ -43,7 +44,7 @@ export interface PreviewBucket {
   delete(keys: string[]): Promise<void>
 }
 
-export function r2PreviewStore(bucket: R2Bucket): PreviewStore {
+export function r2PreviewStore(bucket: Pick<GuardedBucket, 'get' | 'put'>): PreviewStore {
   return {
     get: async (key) => (await bucket.get(key))?.body ?? null,
     put: async (key, png) => { await bucket.put(key, png, { httpMetadata: { contentType: 'image/png' } }) },

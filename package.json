@@ -29,6 +29,7 @@
     "api:typecheck": "tsc -p cloudflare/api-worker/tsconfig.json --pretty false",
     "test:api": "vitest run --config cloudflare/api-worker/vitest.config.ts",
     "migrate": "node --experimental-transform-types --disable-warning=ExperimentalWarning cloudflare/api-worker/tools/migrate/run.mjs",
+    "api:r2-check": "node cloudflare/api-worker/tools/r2-free-tier-check.ts",
     "api:types": "wrangler types --config cloudflare/api-worker/wrangler.toml cloudflare/api-worker/worker-configuration.d.ts"
   },
   "dependencies": {
