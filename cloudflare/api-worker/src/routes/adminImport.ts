@@ -1,4 +1,5 @@
 import { backend, type AppEnv } from '../env'
+import { storage } from '../storage/bucket'
 import { asRecord, boundedBody, failure, json, readJson } from '../http/respond'
 import { PREVIEW_PREFIX } from '../share/previews'
 import { avatarKey, deleteRetiredPictures, discardUpload, MAX_AVATAR_BYTES, PICTURE_OBJECT, putNewPicture, retryPictureDeletes, sniffImageType } from './avatars'
@@ -98,7 +99,7 @@ interface InventoryPage {
 }
 
 async function inventoryPage(env: AppEnv, cursor: string | undefined): Promise<InventoryPage> {
-  const listing = await env.AVATARS.list({ cursor, limit: INVENTORY_PAGE, include: ['customMetadata'] })
+  const listing = await storage(env).list({ cursor, limit: INVENTORY_PAGE, include: ['customMetadata'] })
   const avatars: StoredAvatar[] = []
   const unused: string[] = []
   const otherKeys: string[] = []
@@ -182,7 +183,7 @@ async function importAvatar(request: Request, env: AppEnv, userId: string): Prom
   // R2 checks the bytes against the SHA-256 as well, and keeps it for the inventory.
   const { key } = upload.value
   try {
-    const stored = await putNewPicture(env.AVATARS, key, buffer, {
+    const stored = await putNewPicture(storage(env), key, buffer, {
       sha256,
       httpMetadata: { contentType, cacheControl: 'public, max-age=60' },
       customMetadata: { sha256 },

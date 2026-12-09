@@ -1,3 +1,4 @@
+import { storage } from '../storage/bucket'
 import { backend, type AppEnv } from '../env'
 import { genericShare, loadPublicShare, SHARE_TOKEN, type ShareSource } from '../share/data'
 import { previewBody, r2PreviewStore, type PreviewRenderer, type PreviewStore } from '../share/previews'
@@ -72,7 +73,7 @@ export async function handleShareRequest(request: Request, url: URL, options: Sh
 
 export function handleShare(request: Request, env: AppEnv, url: URL): Promise<Response | null> {
   return handleShareRequest(request, url, {
-    siteUrl: env.SITE_URL, loadShare: backendShareSource(env), previews: r2PreviewStore(env.AVATARS),
+    siteUrl: env.SITE_URL, loadShare: backendShareSource(env), previews: r2PreviewStore(storage(env)),
     renderPng: (share) => env.MEDIA.get(env.MEDIA.newUniqueId()).render(share),
   })
 }

@@ -65,6 +65,29 @@ The request router authenticates and delegates work. The browser computes bcrypt
 
 The Workers Free request allowance is 100,000 per day. The notification panel refreshes when opened or focused and polls visible tabs every five minutes. The API uses two Cron Triggers. Cloudflare's dashboard reports deployed request counts, CPU time and storage usage. [Worker limits](https://developers.cloudflare.com/workers/platform/limits/)
 
+## Staying on R2's free tier
+
+Cloudflare has no spending cap for R2: use beyond the free tier is billed. The Worker enforces its own cap, and a daily check watches the whole account.
+
+**In the Worker** (`src/storage/`). `storage(env)` is the only way to reach the bucket; a test fails if any other module touches the `AVATARS` binding.
+
+- Every get, list and put is reserved in the database first and refused, without reaching R2, once a limit would be passed. Deletes are free and never refused.
+- Limits are half the free tier: 15,625 Class A operations (puts, lists) and 156,250 Class B operations (gets) per UTC day, and 5 GB stored. A billing period touches at most 32 UTC days, so no billing period can use more than half of the 1,000,000 Class A, 10,000,000 Class B or 10 GB-month allowance. Failed requests count, because R2 bills them.
+- Each account can upload 20 profile pictures per UTC day.
+- Every upload is stored as Standard. Infrequent Access has no free tier.
+- Stored bytes come from a ledger recorded before each write and cleared after each delete. A daily cron job reconciles the ledger with a listing of the bucket, at one Class A operation per 1,000 objects.
+- At a limit, picture uploads answer 503 `storage_limit` (or 429 `picture_upload_limit` for one account), pictures answer 503 so the site shows initials, and share previews are rendered without being stored. The first refusal of a day appears in the activity log as `storage_limit_reached`. The Worker log has a daily `r2_usage` line.
+
+**Daily account check** (`tools/r2-free-tier-check.ts`, workflow **R2 free-tier check**). Reads Cloudflare's own usage records and fails, so GitHub emails you, when:
+- the account's last 31 days of Class A or Class B operations, or its last 30 days of storage, pass half of the free tier;
+- any bucket defaults to Infrequent Access;
+- the ScheduleShare bucket has a public r2.dev URL or custom domain, which would let reads bypass the Worker;
+- the bucket has a lifecycle rule that moves objects out of Standard, or is missing.
+
+The workflow needs a read-only API token as the GitHub `production` environment secret `CLOUDFLARE_R2_MONITOR_TOKEN`, with **Account Analytics: Read** and **Workers R2 Storage: Read** on the production account. It reuses `CLOUDFLARE_ACCOUNT_ID`. Run it locally with `pnpm api:r2-check` after setting `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+Keep the bucket private and in Standard storage. Do not add an r2.dev URL, a custom domain, lifecycle rules, event notifications or other R2 buckets to this account without reviewing this section.
+
 ## Limits against abuse
 
 - Before any request reaches the database: 3,000 requests a minute per

@@ -1,0 +1,35 @@
+name: R2 free-tier check
+
+# Reads Cloudflare's own record of the account's R2 use and the bucket's
+# settings, and fails when usage passes half of the free tier or a setting
+# could make R2 billable. A failed scheduled run is emailed by GitHub.
+# See cloudflare/api-worker/README.md, "Staying on R2's free tier".
+
+on:
+  schedule:
+    - cron: '41 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r2-free-tier-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check R2 usage and bucket settings
+        env:
+          # A read-only token: Account Analytics Read and Workers R2 Storage Read. Not the deploy token.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_R2_MONITOR_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node cloudflare/api-worker/tools/r2-free-tier-check.ts
