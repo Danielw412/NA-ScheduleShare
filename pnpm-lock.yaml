@@ -14,6 +14,9 @@ importers:
       '@fontsource-variable/familjen-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/inter':
+        specifier: 5.2.8
+        version: 5.2.8
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -501,6 +504,9 @@ packages:
 
   '@fontsource-variable/familjen-grotesk@5.3.1':
     resolution: {integrity: sha512-BePmNYuVVU2kAVccQLLwEFksm/yCPQr8AElWWJ8Jt/O7sU+tTLNFRBpru4wd5JzGTLvh3jULAQ6dCsY08+t+eA==}
+
+  '@fontsource/inter@5.2.8':
+    resolution: {integrity: sha512-P6r5WnJoKiNVV+zvW2xM13gNdFhAEpQ9dQJHt3naLvfg+LkF2ldgSLiF4T41lf1SQCM9QmkqPTn4TH568IRagg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2242,6 +2248,8 @@ snapshots:
       '@noble/hashes': 1.8.0
 
   '@fontsource-variable/familjen-grotesk@5.3.1': {}
+
+  '@fontsource/inter@5.2.8': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
