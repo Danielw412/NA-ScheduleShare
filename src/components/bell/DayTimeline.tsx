@@ -19,8 +19,9 @@ interface DayTimelineProps {
 }
 
 /**
- * One school day as an ordered run of bells. The current block carries the
- * gold numeral and a live progress rule; finished blocks recede.
+ * One school day as an ordered run of bells, one line each so the whole day
+ * fits on a screen. The current block carries the gold numeral and a live
+ * progress rule; finished blocks recede.
  */
 export function DayTimeline({ day, now, enrollments, label, className }: DayTimelineProps) {
   const isToday = day.date === easternDateKey(now)
@@ -47,18 +48,22 @@ export function DayTimeline({ day, now, enrollments, label, className }: DayTime
           : courses.length > 1
             ? courses.map((course) => course.class.course_name).join(' / ')
             : null
+        const previous = blocks[index - 1]
+        const previousCourses = showCourses && previous ? coursesAtBlock(day, previous, enrollments ?? []) : []
+        const continues = courses.length === 1 && previousCourses.some((course) => course.id === courses[0].id)
+        const lead = showCourses && block.kind === 'class' ? courseText ?? (hasSchedule ? 'No class' : null) : null
 
         return (
           <li className={rowClass} key={`${block.position}-${block.label}`} aria-current={isNow ? 'time' : undefined}>
             <span className={isNow ? 'period-numeral is-now' : block.kind === 'class' ? 'period-numeral' : 'period-numeral is-muted'} aria-hidden="true">{blockMark(block)}</span>
             <span className="timeline-main">
-              <strong>{blockTitle(block)}{isNow ? <span className="sr-only">, happening now</span> : null}</strong>
-              {showCourses && block.kind === 'class'
-                ? courseText
-                  ? <span className="timeline-course">{courseText}</span>
-                  : hasSchedule ? <span className="timeline-course is-free">No class</span> : null
-                : null}
+              {/* The numeral already says which period it is, so the class leads. */}
+              {lead ? <span className="sr-only">{blockTitle(block)}, </span> : null}
+              <strong className={lead ? courseText ? 'timeline-course' : 'timeline-course is-free' : undefined}>{lead ?? blockTitle(block)}</strong>
+              {continues ? <span className="timeline-continues"> <span aria-hidden="true">cont.</span><span className="sr-only">continued</span></span> : null}
+              {isNow ? <span className="sr-only">, happening now</span> : null}
             </span>
+            {courses.length === 1 && courses[0].class.teacher_last_name.trim().toUpperCase() !== 'N/A' ? <span className="timeline-teacher">{courses[0].class.teacher_last_name}</span> : null}
             <span className="timeline-time numeric">{formatEasternTimeRange(start, end)}</span>
             {isNow ? <span className="timeline-progress" aria-hidden="true"><span style={{ inlineSize: `${progress}%` }} /></span> : null}
           </li>

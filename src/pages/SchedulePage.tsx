@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useGuestAccountPrompt } from '../components/auth/GuestAccountPrompt'
 import { AddClassDialog } from '../components/schedule/AddClassDialog'
-import { ScheduleGrid } from '../components/schedule/ScheduleGrid'
+import { ScheduleGrid, type PeriodStarts } from '../components/schedule/ScheduleGrid'
 import { ScheduleImportDialog, type ScheduleImportClarification } from '../components/schedule/ScheduleImportDialog'
 import { classCoveringHiddenEnrollment, conflictsInTerm } from '../components/schedule/termConflicts'
 import { TermSelector } from '../components/schedule/TermSelector'
@@ -17,7 +17,7 @@ import { shareScheduleLink } from '../features/share/shareSchedule'
 import { useDialogAccessibility } from '../hooks/useDialogAccessibility'
 import { useNow } from '../hooks/useNow'
 import { useSchedule } from '../hooks/useSchedule'
-import { resolveBellNow } from '../lib/bellSchedule'
+import { blockTimes, easternDateKey, formatEasternTime, orderedBlocks, resolveBellNow } from '../lib/bellSchedule'
 import type { ClassDefinition, DayType, ScheduleEnrollment, SemesterTerm } from '../lib/domain'
 import { courseTermPolicy, enrollmentMeetingSlots, isLunchCourse, sortMeetingSlots } from '../lib/schedule'
 import {
@@ -90,7 +90,7 @@ function ImportIssueChoiceDialog({ count, onFix, onManual }: { count: number; on
   )
 }
 
-function OpenScheduleSlotsNote({ enrollments }: { enrollments: ScheduleEnrollment[] }) {
+function OpenScheduleSlotsNote({ enrollments, term, onFill }: { enrollments: ScheduleEnrollment[]; term?: SemesterTerm; onFill?: (dayType: DayType, period: number) => void }) {
   if (enrollments.length === 0) return null
   const completeEnrollments = enrollments.filter((enrollment) => Boolean(
     enrollment.academic_term
@@ -106,8 +106,33 @@ function OpenScheduleSlotsNote({ enrollments }: { enrollments: ScheduleEnrollmen
     return <p className="schedule-open-slots-note is-complete"><CheckCircle2 aria-hidden="true" />Every period is filled in for both semesters.</p>
   }
   const openSlotCount = openSlotCounts.reduce((total, summary) => total + summary.count, 0)
-  const where = openSlotCounts.length === 1 ? `in ${semesterNames[openSlotCounts[0].term]}` : 'across both semesters'
-  return <p className="schedule-open-slots-note"><strong className="numeric">{openSlotCount}</strong> open {openSlotCount === 1 ? 'period' : 'periods'} {where}</p>
+  // Today counts one semester (16 of 18), so an even split is told the same way here.
+  const even = openSlotCounts.length === 2 && openSlotCounts[0].count === openSlotCounts[1].count
+  const shownCount = even ? openSlotCounts[0].count : openSlotCount
+  const where = openSlotCounts.length === 1 ? `in ${semesterNames[openSlotCounts[0].term]}` : even ? 'in each semester' : 'across both semesters'
+  const openHere = coverageIssues.filter((issue) => issue.term === term && issue.count === 0)
+  const openElsewhere = coverageIssues.filter((issue) => issue.term !== term && issue.count === 0)
+  const [first] = openHere
+  // One open period is named outright, but only when that is the whole story:
+  // the other semester has to be complete or open in exactly the same place.
+  const onlyOnePeriod = new Set(openHere.map((issue) => issue.period)).size === 1
+  const sameElsewhere = openElsewhere.length === 0 || (openElsewhere.length === openHere.length
+    && openHere.every((issue) => openElsewhere.some((other) => other.day === issue.day && other.period === issue.period)))
+  if (onFill && first && onlyOnePeriod && sameElsewhere) {
+    const openDays = [...new Set(openHere.map((issue) => issue.day))].sort()
+    return (
+      <p className="schedule-open-slots-note">
+        <span>Period {first.period} is open on {openDays.length === 2 ? 'A and B days' : `${openDays[0]} days`}</span>
+        <button className="text-button" type="button" aria-label={`Fill period ${first.period}`} onClick={() => onFill(first.day, first.period)}>Fill it</button>
+      </p>
+    )
+  }
+  return (
+    <p className="schedule-open-slots-note">
+      <span><strong className="numeric">{shownCount}</strong> open {shownCount === 1 ? 'period' : 'periods'} {where}</span>
+      {onFill && first ? <button className="text-button" type="button" onClick={() => onFill(first.day, first.period)}>Fill period {first.period}</button> : null}
+    </p>
+  )
 }
 
 interface ConflictNoticeProps {
@@ -275,7 +300,22 @@ function useScheduleToday() {
   const { days } = useBellSchedule()
   const now = useNow(30_000)
   const bell = resolveBellNow(now, days)
+  const today = easternDateKey(now)
+  // Each column shows the bells of its own next school day, so a delay or
+  // early dismissal only changes the day it applies to.
+  const periodStarts = useMemo<PeriodStarts>(() => {
+    const starts: PeriodStarts = { A: {}, B: {} }
+    for (const dayType of ['A', 'B'] as const) {
+      const day = days.filter((item) => item.date >= today && item.day_type === dayType && !item.no_school && item.schedule).sort((left, right) => left.date.localeCompare(right.date))[0]
+      if (!day) continue
+      for (const block of orderedBlocks(day)) {
+        if (block.kind === 'class' && block.period_number !== null) starts[dayType][block.period_number] = formatEasternTime(blockTimes(day, block).start).replace(/\s?[AP]M$/, '')
+      }
+    }
+    return starts
+  }, [days, today])
   return {
+    periodStarts,
     /** Today's day, or the next school day when there is no school today. */
     upcomingDayType: bell.day?.day_type ?? null,
     upcomingSemester: bell.day?.semester ?? null,
@@ -360,6 +400,7 @@ export function SchedulePage() {
     todayDayType: termIsToday ? today.todayDayType : null,
     currentPeriod: termIsToday ? today.currentPeriod : null,
     defaultMobileDay: today.upcomingDayType,
+    periodStarts: today.periodStarts,
   }
 
   useEffect(() => {
@@ -688,7 +729,6 @@ export function SchedulePage() {
     <div className="page schedule-page">
       <PageHeader
         title="My schedule"
-        description="Your A and B day classes, period by period."
         actions={hasSchedule ? (
           <>
             {importEnabled && <button className="button button-secondary" type="button" disabled={isDemo} title={importDisabledReason} onClick={() => openImport(false)}><ImagePlus aria-hidden="true" />Import screenshot</button>}
@@ -724,36 +764,10 @@ export function SchedulePage() {
         </section>
       ) : null}
 
-      {hasSchedule && !profile?.students_visited_at ? (
-        <section className="notice schedule-callout" aria-labelledby="schedule-discovery-title">
-          <Users aria-hidden="true" />
-          <div className="schedule-callout-text">
-            <h2 id="schedule-discovery-title">See who you share classes with</h2>
-            <p>Every period lists the classmates who are in it with you.</p>
-          </div>
-          <div className="schedule-callout-actions">
-            <Link className="button button-primary button-sm" to="/students">Find classmates</Link>
-          </div>
-        </section>
-      ) : null}
-      {hasSchedule && profile?.students_visited_at && !shareCtaDismissed ? (
-        <section className="notice schedule-callout" aria-labelledby="schedule-share-title">
-          <Share2 aria-hidden="true" />
-          <div className="schedule-callout-text">
-            <h2 id="schedule-share-title">Share your schedule with friends</h2>
-            <p>Send a link that shows your full schedule.</p>
-          </div>
-          <div className="schedule-callout-actions">
-            <button className="button button-primary button-sm" type="button" disabled={sharing} onClick={() => void shareSchedule()}>{sharing ? 'Sharing…' : 'Share link'}</button>
-          </div>
-          <button className="icon-button schedule-callout-dismiss" type="button" aria-label="Dismiss sharing reminder" onClick={dismissShareCta}><X aria-hidden="true" /></button>
-        </section>
-      ) : null}
-
       <section className="schedule-board" aria-label="Your classes" aria-busy={schedule.loading || undefined} ref={scheduleBoardRef} tabIndex={-1}>
         <div className="schedule-toolbar">
           <TermSelector value={selectedTerm} onChange={setPickedTerm} />
-          <OpenScheduleSlotsNote enrollments={schedule.enrollments} />
+          <OpenScheduleSlotsNote enrollments={schedule.enrollments} term={selectedTerm} onFill={(dayType, period) => setActiveCell({ dayType, period, semester: selectedTerm })} />
         </div>
         <ConflictNotice
           enrollments={schedule.enrollments}
@@ -779,6 +793,32 @@ export function SchedulePage() {
           </div>
         ) : null}
       </section>
+
+      {hasSchedule && !profile?.students_visited_at ? (
+        <section className="notice schedule-callout" aria-labelledby="schedule-discovery-title">
+          <Users aria-hidden="true" />
+          <div className="schedule-callout-text">
+            <h2 id="schedule-discovery-title">See who you share classes with</h2>
+            <p>Every period lists the classmates who are in it with you.</p>
+          </div>
+          <div className="schedule-callout-actions">
+            <Link className="button button-primary button-sm" to="/students">Find classmates</Link>
+          </div>
+        </section>
+      ) : null}
+      {hasSchedule && profile?.students_visited_at && !shareCtaDismissed ? (
+        <section className="notice schedule-callout" aria-labelledby="schedule-share-title">
+          <Share2 aria-hidden="true" />
+          <div className="schedule-callout-text">
+            <h2 id="schedule-share-title">Share your schedule with friends</h2>
+            <p>Send a link that shows your full schedule.</p>
+          </div>
+          <div className="schedule-callout-actions">
+            <button className="button button-primary button-sm" type="button" disabled={sharing} onClick={() => void shareSchedule()}>{sharing ? 'Sharing…' : 'Share link'}</button>
+          </div>
+          <button className="icon-button schedule-callout-dismiss" type="button" aria-label="Dismiss sharing reminder" onClick={dismissShareCta}><X aria-hidden="true" /></button>
+        </section>
+      ) : null}
 
       {activeCell ? <AddClassDialog
         open

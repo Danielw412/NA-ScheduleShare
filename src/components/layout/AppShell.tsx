@@ -21,17 +21,17 @@ interface NavItem {
   shortLabel: string
   Icon: LucideIcon
   requiresAccount?: boolean
-  /** Shown in the desktop sidebar only; mobile reaches it from the live bell pill. */
+  /** Desktop sidebar only: used now and then, so phones keep it in the account menu and on Today. */
   sidebarOnly?: boolean
 }
 
 export const navigation: NavItem[] = [
   { to: '/', label: 'Today', shortLabel: 'Today', Icon: House },
   { to: '/schedule', label: 'My schedule', shortLabel: 'Schedule', Icon: CalendarDays },
-  { to: '/bell', label: 'Bell schedule', shortLabel: 'Bells', Icon: Clock3, sidebarOnly: true },
+  { to: '/bell', label: 'Bell schedule', shortLabel: 'Bells', Icon: Clock3 },
   { to: '/classes', label: 'Classes', shortLabel: 'Classes', Icon: BookOpen },
   { to: '/students', label: 'Students', shortLabel: 'Students', Icon: Users, requiresAccount: true },
-  { to: '/schedule-engine', label: 'Schedule Engine', shortLabel: 'Engine', Icon: Shuffle, requiresAccount: true },
+  { to: '/schedule-engine', label: 'Schedule Engine', shortLabel: 'Engine', Icon: Shuffle, requiresAccount: true, sidebarOnly: true },
 ]
 
 export function pageTransitionKey(pathname: string): string {

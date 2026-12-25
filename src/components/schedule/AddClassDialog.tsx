@@ -1,7 +1,8 @@
-import { AlertCircle, Check, CheckCircle2, Plus, Search } from 'lucide-react'
+import { AlertCircle, Check, CheckCircle2, Search } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { useClassSearch, type ClassSearchExecutor } from '../../hooks/useClassSearch'
+import { demoCatalog } from '../../lib/demo-data'
 import { useCourseNameSearch, type CourseNameSearchExecutor } from '../../hooks/useCourseNameSearch'
 import type {
   AcademicTerm,
@@ -45,6 +46,7 @@ interface AddClassDialogProps {
 }
 
 const demoResults: ClassSearchResult[] = [
+  ...demoCatalog,
   {
     id: '30000000-0000-4000-8000-000000000001',
     course_name_id: 'catalog-academic-physics',
@@ -250,7 +252,8 @@ export function AddClassDialog({ open, dayType, period, semester, replacing, onC
     ? async (input) => demoResults.filter((result) => {
         const textMatches = `${result.course_name} ${result.teacher_last_name}`.toLowerCase().includes(input.query.toLowerCase())
         const termMatches = result.default_academic_term === 'full_year' || result.default_academic_term === input.academicTerm
-        return textMatches && termMatches
+        const slotMatches = result.meeting_slots.some((slot) => slot.day_type === input.dayType && slot.period_number === input.period)
+        return textMatches && termMatches && slotMatches
       })
     : searchClasses, [isDemo])
   const executeCourseNameSearch = useMemo<CourseNameSearchExecutor | undefined>(() => isDemo
@@ -463,6 +466,9 @@ export function AddClassDialog({ open, dayType, period, semester, replacing, onC
   const semesterLabel = semester === 'semester_1' ? 'Semester 1' : 'Semester 2'
   const titleText = replacing ? 'Edit class entry' : mode === 'create' ? 'Create a class' : 'Add a class'
   const selectedTeacher = selected && !teacherNotApplicable(selected.course_name) ? selected.teacher_last_name : null
+  // Said next to the button, because the dialog opens for one day but a class can fill more.
+  const filledDays = (['A', 'B'] as const).filter((day) => meetingSlots.some((slot) => slot.day_type === day))
+  const fillsText = `${filledDays.join(' and ')} days, ${term === 'full_year' ? 'both semesters' : termLabel(term)}`
   const saveError = error ? (
     <div className="notice notice-danger add-class-error" role="alert" ref={errorRef}>
       <AlertCircle aria-hidden="true" />
@@ -473,7 +479,7 @@ export function AddClassDialog({ open, dayType, period, semester, replacing, onC
   const footer = mode === 'search' ? (
     <>
       <p className="add-class-footer-summary" aria-hidden="true">
-        {selected ? <><strong>{selected.course_name}</strong>{selectedTeacher ? <span> with {selectedTeacher}</span> : null}</> : 'Choose a section to continue.'}
+        {selected ? <><strong>{selected.course_name}</strong>{selectedTeacher ? <span> with {selectedTeacher}</span> : null}{filledDays.length > 0 ? <span className="add-class-footer-effect">Fills {fillsText}</span> : null}</> : 'Choose a section to continue.'}
       </p>
       <button className="button button-primary" type="button" disabled={!selected || saving || Boolean(meetingSlotError)} onClick={() => void confirmSelection()}>
         {saving ? 'Saving…' : replacing ? 'Save class entry' : 'Add class'}
@@ -513,9 +519,11 @@ export function AddClassDialog({ open, dayType, period, semester, replacing, onC
 
           <section className="add-class-results-section" aria-labelledby={ids.results}>
             <div className="add-class-section-header">
-              <h3 id={ids.results}>Choose your section</h3>
+              <h3 id={ids.results}>{query.trim() ? 'Matching sections' : `Sections in period ${period}`}</h3>
               {!loading && !searchError && displayResults.length > 0 ? <span className="section-count">{displayResults.length} {displayResults.length === 1 ? 'match' : 'matches'}</span> : null}
             </div>
+            {/* Not true for classes like Gym, where the student picks the days next. */}
+            {displayResults.length > 0 && !displayResults.some(isGroupedAttendanceResult) ? <p className="field-help">You’ll be added on every day and semester the class meets.</p> : null}
             <div className="add-class-results" aria-live="polite" aria-busy={loading}>
               {loading ? (
                 <div className="add-class-results-loading" role="status">
@@ -566,7 +574,7 @@ export function AddClassDialog({ open, dayType, period, semester, replacing, onC
 
           <div className="add-class-create-prompt">
             <p>Can’t find your section? Add it so classmates can find it too.</p>
-            <button className="button button-secondary" type="button" onClick={() => switchMode('create')}><Plus aria-hidden="true" />Create a new class</button>
+            <button className="text-button" type="button" onClick={() => switchMode('create')}>Create a new class</button>
           </div>
         </>
       ) : (

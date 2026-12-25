@@ -60,34 +60,36 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-  border-radius: var(--radius-control);
+  min-height: 50px;
+  padding: var(--space-1) 0;
   color: var(--ink);
   text-decoration: none;
-  transition: background-color var(--duration-fast) ease;
 }
 
 @media (hover: hover) {
-  .classes-item:hover {
-    background: var(--chalk);
+  .classes-item:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 }
 
+/* The open class is filled in; gold stays free to mean "on now". */
 .classes-item.is-active {
-  background: var(--gold-wash);
-  box-shadow: inset 3px 0 0 var(--gold);
+  margin-inline: -12px -10px;
+  padding-inline: 12px 10px;
+  border-radius: var(--radius-control);
+  background: var(--chalk);
 }
 
 .classes-item-text {
   display: grid;
   flex: 1;
-  gap: 3px;
+  gap: 0;
   min-width: 0;
 }
 
 .classes-item-text > strong {
-  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -96,7 +98,7 @@
 .classes-item-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 4px var(--space-2);
   min-width: 0;
 }
@@ -108,8 +110,12 @@
 }
 
 .classes-item-meta .chip {
-  min-height: 22px;
-  padding: 0 6px;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--slate);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
 .classes-item-chevron {
@@ -131,15 +137,14 @@
 
 .classes-period {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: var(--numeral-column) minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-2);
   padding: var(--space-1) 0;
   border-bottom: 1px solid var(--line);
 }
 
 .classes-period > .period-numeral {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .classes-period-items {
@@ -164,10 +169,9 @@
   justify-content: space-between;
   gap: var(--space-3);
   width: 100%;
-  min-height: 56px;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  min-height: 52px;
+  padding: var(--space-1) 0;
   border: 0;
-  border-radius: var(--radius-control);
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -175,19 +179,22 @@
 }
 
 @media (hover: hover) {
-  .classes-course-toggle:hover {
-    background: var(--chalk);
+  .classes-course-toggle:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 }
 
 .classes-course-text {
-  display: grid;
-  gap: 1px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
   min-width: 0;
 }
 
 .classes-course-text strong {
-  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -211,24 +218,20 @@
 
 .classes-sections {
   display: grid;
-  padding: 0 0 var(--space-2) var(--space-3);
+  padding: 0 0 var(--space-2);
   list-style: none;
 }
 
 .classes-item.is-section {
-  min-height: 52px;
-  padding-left: var(--space-2);
+  gap: 0;
+  min-height: 48px;
 }
 
 .classes-item.is-section .period-numeral {
-  width: 32px;
-  height: 32px;
-  font-size: var(--text-sm);
+  width: var(--numeral-column);
 }
 
 .classes-item.is-section.is-active .period-numeral {
-  background: var(--paper-raised);
-  box-shadow: inset 0 0 0 1px var(--gold);
   color: var(--ink);
 }
 
@@ -259,10 +262,44 @@
   padding-right: var(--space-2);
 }
 
+/* The class carries its period number, gold while it is in session. */
 .classes-detail-header {
-  display: grid;
-  gap: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   min-width: 0;
+}
+
+.classes-detail-header > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.classes-detail-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 28px;
+  height: 56px;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.classes-detail-mark.is-now {
+  width: 56px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 700;
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+}
+
+.classes-detail-now {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .classes-detail-header h2 {
@@ -285,46 +322,41 @@
 }
 
 .classes-meeting-switch {
-  display: inline-flex;
-  justify-self: start;
-  padding: 3px;
-  border-radius: calc(var(--radius-control) + 2px);
-  background: var(--chalk-strong);
+  display: flex;
+  gap: var(--space-5);
 }
 
 .classes-meeting-switch a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 88px;
-  min-height: 38px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-control);
+  min-height: 44px;
   color: var(--slate);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
-  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
 }
 
 .classes-meeting-switch a:hover {
   color: var(--ink);
 }
 
-@media (max-width: 639px), (pointer: coarse) {
-  .classes-meeting-switch a {
-    min-height: 44px;
-  }
-}
-
 .classes-meeting-switch a.is-active {
-  background: var(--paper-raised);
+  box-shadow: inset 0 -2px 0 var(--ink);
   color: var(--ink);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 10%, transparent), 0 0 0 1px var(--line);
+  font-weight: 650;
 }
 
 .classes-facts {
-  align-items: center;
+  font-size: var(--text-md);
+}
+
+.classes-facts .chip {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: normal;
 }
 
 /* A 44px tap target that still sits in the layout like a line of text. */
@@ -337,11 +369,13 @@
   font-size: var(--text-sm);
 }
 
+.classes-report,
 .classes-detail-report {
   justify-self: start;
   color: var(--slate);
 }
 
+.classes-report svg,
 .classes-detail-report svg {
   width: 16px;
   height: 16px;
@@ -350,9 +384,7 @@
 /* ---------- Roster ---------- */
 .classes-roster {
   display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--line);
+  gap: var(--space-1);
 }
 
 .classes-roster h3 {
@@ -394,27 +426,24 @@
 }
 
 .classes-members {
-  margin-top: var(--space-1);
+  border-top: 0;
 }
 
 .classes-member {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-3) var(--space-2);
+  min-height: 58px;
+  padding: var(--space-2) 0;
   color: var(--ink);
   text-decoration: none;
 }
 
-.classes-member.is-link {
-  border-radius: var(--radius-control);
-  transition: background-color var(--duration-fast) ease;
-}
-
 @media (hover: hover) {
-  .classes-member.is-link:hover {
-    background: var(--chalk);
+  .classes-member.is-link:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 }
 
@@ -441,8 +470,9 @@
   flex: none;
   align-items: center;
   gap: var(--space-1);
+  color: var(--slate);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
 }
 
@@ -464,8 +494,9 @@
 }
 
 .classes-roster-note {
+  margin-top: var(--space-3);
   color: var(--slate);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 /* Locked roster: guests, and students who haven't added a schedule yet. */
@@ -494,39 +525,114 @@
   padding: var(--space-2) 0 0;
 }
 
-/* ---------- Wide: list and class side by side ---------- */
+/* ---------- Wide: the list has the page to itself until a class is open ---------- */
 @container classes (min-width: 680px) {
-  .classes-layout {
-    grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
+  .classes-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .classes-select {
+    flex: 0 0 148px;
+  }
+
+  .classes-page:not(.has-selection) .classes-detail,
+  .classes-detail-bar {
+    display: none;
+  }
+
+  .classes-page:not(.has-selection) .classes-master {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: var(--space-8);
+    gap: var(--space-6) var(--space-14);
+  }
+
+  .classes-page:not(.has-selection) .classes-filters,
+  .classes-page:not(.has-selection) .classes-master > .form-error,
+  .classes-page:not(.has-selection) .classes-master:not(:has(.classes-group + .classes-group)) > .classes-group {
+    grid-column: 1 / -1;
+  }
+
+  .classes-page:not(.has-selection) .classes-periods .classes-item-text {
+    grid-template-columns: minmax(0, 1fr) 172px;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .classes-page:not(.has-selection) .classes-periods .classes-item-meta {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .classes-page:not(.has-selection) .classes-periods .classes-item-teacher {
+    font-size: var(--text-md);
+  }
+
+  .classes-page.has-selection .classes-layout {
+    grid-template-columns: minmax(260px, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: var(--space-14);
+  }
+
+  .classes-page.has-selection .classes-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .classes-detail {
     position: sticky;
     top: calc(var(--topbar-height) + var(--safe-top) + var(--space-4));
     max-height: calc(100dvh - var(--topbar-height) - var(--safe-top) - var(--tabbar-height) - var(--safe-bottom) - var(--space-8));
-    padding: var(--space-6);
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-panel);
-    background: var(--paper-raised);
-  }
-
-  .classes-detail:has(> .empty-state) {
-    border-color: transparent;
-    background: var(--chalk);
-  }
-
-  .classes-detail-bar,
-  .classes-detail-report {
-    display: none;
+    scrollbar-width: thin;
   }
 }
 
 /* ---------- Narrow: one at a time ---------- */
+.classes-list-switch.segmented,
+.classes-filter-toggle {
+  display: none;
+}
+
 @container classes (max-width: 679px) {
+  .classes-list-switch.segmented {
+    display: flex;
+  }
+
+  .classes-page > .page-header p,
+  .classes-filter-row.is-folded {
+    display: none;
+  }
+
+  .classes-page {
+    gap: var(--space-4);
+  }
+
+  .classes-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .classes-filter-toggle {
+    display: inline-flex;
+  }
+
+  .classes-filter-row {
+    grid-column: 1 / -1;
+  }
+
+  .classes-group.is-phone-hidden {
+    display: none;
+  }
+
+  /* The switch above already names the list. */
+  .classes-list-switch ~ .classes-group > .section-header {
+    display: none;
+  }
+
+  .classes-master {
+    gap: var(--space-4);
+  }
+
   .classes-page:not(.has-selection) .classes-detail,
   .classes-page.has-selection .classes-master {
     display: none;
@@ -606,17 +712,3 @@
   }
 }
 
-@media (max-width: 639px) {
-  .classes-master {
-    gap: var(--space-8);
-  }
-
-  .classes-item,
-  .classes-course-toggle {
-    padding-left: var(--space-2);
-  }
-
-  .classes-sections {
-    padding-left: 0;
-  }
-}

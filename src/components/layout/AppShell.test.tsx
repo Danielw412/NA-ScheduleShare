@@ -83,9 +83,9 @@ describe('AppShell', () => {
     expect(tabs.getByRole('link', { name: 'Schedule' })).toHaveAttribute('href', '/schedule')
     expect(tabs.getByRole('link', { name: 'Classes' })).toHaveClass('active')
     expect(tabs.getByRole('link', { name: 'Students' })).toHaveAttribute('href', '/students')
-    expect(tabs.getByRole('link', { name: 'Engine' })).toHaveAttribute('href', '/schedule-engine')
-    expect(tabs.queryByRole('link', { name: 'Bells' })).not.toBeInTheDocument()
-    expect(within(sidebar()).getByRole('link', { name: 'Bell schedule' })).toHaveAttribute('href', '/bell')
+    expect(tabs.getByRole('link', { name: 'Bells' })).toHaveAttribute('href', '/bell')
+    expect(tabs.queryByRole('link', { name: 'Engine' })).not.toBeInTheDocument()
+    expect(within(sidebar()).getByRole('link', { name: 'Schedule Engine' })).toHaveAttribute('href', '/schedule-engine')
   })
 
   it('keeps account actions in one menu that closes with Escape and restores focus', async () => {
@@ -188,7 +188,7 @@ describe('AppShell', () => {
     expect(tabs.getByRole('link', { name: 'Classes' })).toHaveClass('active')
     await user.click(tabs.getByRole('button', { name: 'Students' }))
     expect(mocks.openAccountPrompt).toHaveBeenCalledWith('/students')
-    await user.click(tabs.getByRole('button', { name: 'Engine' }))
+    await user.click(within(sidebar()).getByRole('button', { name: 'Schedule Engine' }))
     expect(mocks.openAccountPrompt).toHaveBeenCalledWith('/schedule-engine')
     expect(screen.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Account menu/ })).not.toBeInTheDocument()

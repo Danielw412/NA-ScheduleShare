@@ -108,9 +108,8 @@
   right: var(--space-3);
   bottom: 0;
   left: var(--space-3);
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--gold);
+  height: 2px;
+  background: var(--ink);
   content: "";
 }
 
@@ -188,7 +187,7 @@
     min-height: 40px;
     padding: 0 var(--space-3);
     border-radius: var(--radius-control);
-    font-size: 0.9375rem;
+    font-size: var(--text-md);
     font-weight: 550;
   }
 
@@ -198,7 +197,7 @@
 
   .admin-nav-item[aria-current="page"] {
     background: var(--chalk);
-    box-shadow: inset 3px 0 0 var(--gold);
+    font-weight: 700;
   }
 
   .admin-nav-item[aria-current="page"]::after {
@@ -590,7 +589,7 @@
 
 .admin-disclosure-title strong {
   overflow: hidden;
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -800,7 +799,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  font-size: 0.9375rem;
+  font-size: var(--text-md);
   font-weight: 500;
   cursor: pointer;
 }
@@ -1196,7 +1195,7 @@
 
 .admin-bell-day.is-selected {
   border-color: var(--ink);
-  background: var(--gold-wash);
+  background: var(--chalk);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 

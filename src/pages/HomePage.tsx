@@ -111,7 +111,7 @@ export function HomePage() {
     return (
       <div className="home is-bell-focused">
         {bellSection}
-        <Explore signedIn={Boolean(user)} omitBell />
+        {user ? <EnginePointer /> : <Explore omitBell />}
         {club}
       </div>
     )
@@ -126,8 +126,23 @@ export function HomePage() {
         </header>
         : <GuestHero statistic={statistic} whyScheduleShareEnabled={whyScheduleShareEnabled} />}
       {bellSection}
-      {user ? <ScheduleStatus enrollments={enrollments} loading={scheduleLoading} /> : <HowItWorks />}
-      <Explore signedIn={Boolean(user)} />
+      {user
+        ? <div className={filledScheduleSlots(enrollments).size === 0 ? 'home-columns is-new' : 'home-columns'}>
+          {bell.day && bellSchedule.status === 'ready'
+            ? <section className="home-day" aria-labelledby="home-day-title">
+              <div className="section-header">
+                <h2 id="home-day-title">{bell.isToday ? 'Your day' : `${formatEasternDayLabel(bell.day.date, now)}’s classes`}</h2>
+                <Link className="inline-link" to="/bell">Bell schedule</Link>
+              </div>
+              <DayTimeline day={bell.day} now={now} enrollments={ownEnrollments} label={bell.isToday ? 'Your day' : `${formatEasternDayLabel(bell.day.date, now)}’s classes`} />
+            </section>
+            : null}
+          <div className="home-aside">
+            <ScheduleStatus enrollments={enrollments} loading={scheduleLoading} />
+            <EnginePointer />
+          </div>
+        </div>
+        : <><HowItWorks /><Explore /></>}
       {club}
     </div>
   )
@@ -166,9 +181,9 @@ function TodayBells({ bell, todayDayType, now, enrollments, nextClass, status, c
   if (variant === 'strip') {
     return (
       <section className="home-now" aria-labelledby="home-now-title">
-        <div className="section-header">
+        <div className={campusControl ? 'section-header' : 'sr-only'}>
           <h2 id="home-now-title">Right now</h2>
-          {campusControl ?? <span className="section-count">{campus}</span>}
+          {campusControl}
         </div>
         {body ?? <NowBoard bell={bell} now={now} enrollments={enrollments} nextClass={nextClass} variant="strip" />}
       </section>
@@ -201,7 +216,7 @@ function TodayBells({ bell, todayDayType, now, enrollments, nextClass, status, c
               <h2>{dayLabel === 'Today' ? 'Today’s bells' : daysFromToday(day.date, now) < 7 ? `${dayLabel}’s bells` : `Bells on ${dayLabel}`}</h2>
               {!bell.isToday && day.day_type ? <p>{day.day_type} day</p> : null}
             </div>
-            <Link className="inline-link" to="/bell">Other days</Link>
+            <Link className="inline-link" to="/bell">Bell schedule</Link>
           </div>
           <DayTimeline day={day} now={now} enrollments={enrollments} label={`${dayLabel ?? 'Day'} bell schedule`} />
         </div>
@@ -284,27 +299,23 @@ function GuestHero({ statistic, whyScheduleShareEnabled }: { statistic: Homepage
 }
 
 const previewRows = [
-  { period: 1, course: 'AP Language', people: ['AM', 'JK', 'SR'], more: 5 },
-  { period: 2, course: 'Chemistry', people: ['LP', 'DW'], more: 2 },
-  { period: 3, course: 'Algebra 2', people: ['EC', 'NB', 'TH'], more: 8 },
-  { period: 4, course: 'US History', people: ['MG'], more: 0 },
-  { period: 5, course: 'Lunch', people: ['AM', 'LP', 'RJ'], more: 11 },
+  { period: 1, course: 'AP Language', people: 'Alex, Jo, Sam and 5 more' },
+  { period: 2, course: 'Chemistry', people: 'Lena, Dev and 2 more' },
+  { period: 3, course: 'Algebra 2', people: 'Eli, Nora, Theo and 8 more' },
+  { period: 4, course: 'US History', people: 'Maya' },
+  { period: 5, course: 'Lunch', people: 'Alex, Lena, Raj and 11 more' },
 ]
 
 /** A small, decorative example of what the product shows once a schedule is in. */
 function SchedulePreview() {
   return (
     <div className="home-preview" aria-hidden="true">
-      <div className="home-preview-head"><span>A day</span><span>In your class</span></div>
       <ol>
         {previewRows.map((row) => (
           <li key={row.period}>
             <span className={row.period === 3 ? 'period-numeral is-now' : 'period-numeral'}>{row.period}</span>
             <span className="home-preview-course">{row.course}</span>
-            <span className="home-preview-people">
-              {row.people.map((initials, index) => <span className="avatar is-small" key={`${initials}-${index}`}>{initials}</span>)}
-              {row.more > 0 ? <span className="home-preview-more">+{row.more}</span> : null}
-            </span>
+            <span className="home-preview-people">{row.people}</span>
           </li>
         ))}
       </ol>
@@ -348,11 +359,22 @@ function GuestInvite({ statistic, whyScheduleShareEnabled }: { statistic: Homepa
   )
 }
 
-function Explore({ signedIn, omitBell = false }: { signedIn: boolean; omitBell?: boolean }) {
+/** Signed-in students reach every page from the navigation; only this one needs explaining. */
+function EnginePointer() {
+  return (
+    <section className="home-engine" aria-labelledby="home-engine-title">
+      <h2 id="home-engine-title">Want classes with friends?</h2>
+      <p>See what your schedule would look like if you replace courses.</p>
+      <Link className="inline-link" to="/schedule-engine">Open Schedule Engine</Link>
+    </section>
+  )
+}
+
+function Explore({ omitBell = false }: { omitBell?: boolean }) {
   const items = exploreItems.filter((item) => !(omitBell && item.to === '/bell'))
   return (
     <section className="home-explore" aria-labelledby="home-explore-title">
-      <h2 id="home-explore-title">{signedIn ? 'Explore' : 'What you can do'}</h2>
+      <h2 id="home-explore-title">What you can do</h2>
       <ul className="home-explore-list">
         {items.map(({ to, title, description, Icon }) => (
           <li key={to}>

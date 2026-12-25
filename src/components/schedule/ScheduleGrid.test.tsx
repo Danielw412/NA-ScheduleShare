@@ -106,7 +106,7 @@ describe('ScheduleGrid structure', () => {
     expect(getCssDeclarations(styles, '.schedule-cell[hidden]')).toMatchObject({ display: 'none' })
     expect(getCssDeclarations(styles, '.schedule-grid')).toMatchObject({
       display: 'grid',
-      'grid-template-columns': '72px repeat(2, minmax(0, 1fr))',
+      'grid-template-columns': 'repeat(2, var(--numeral-column) minmax(0, 1fr))',
       'row-gap': '0',
     })
   })
@@ -316,6 +316,18 @@ describe('ScheduleGrid today and phone layout', () => {
     expect(container.querySelector('[data-day="A"][data-period="2"]')).not.toHaveClass('is-now')
     expect(container.querySelector('.schedule-period[data-period="2"] .period-numeral')).toHaveClass('is-now')
     expect(container.querySelector('.schedule-period[data-period="3"] .period-numeral')).not.toHaveClass('is-now')
+  })
+
+  it('shows when each period starts, using each day’s own bells', () => {
+    const { container } = render(<ScheduleGrid enrollments={[]} selectedTerm="semester_1" periodStarts={{ A: { 2: '8:25' }, B: { 2: '10:25' } }} {...callbacks} />)
+
+    // The first column of numbers serves A days side by side and either day on a phone; the repeated one is always B.
+    const [first, repeat] = [...container.querySelectorAll('.schedule-period[data-period="2"]')]
+    expect(first.querySelector('.schedule-period-time[data-day="A"]')).toHaveTextContent('8:25')
+    expect(first.querySelector('.schedule-period-time[data-day="B"]')).toHaveTextContent('10:25')
+    expect(repeat).toHaveAttribute('aria-hidden', 'true')
+    expect(repeat.querySelector('.schedule-period-time')).toHaveTextContent('10:25')
+    expect(container.querySelector('.schedule-period[data-period="3"] .schedule-period-time')).toBeNull()
   })
 
   it('marks a double-period block as now during its second period', () => {

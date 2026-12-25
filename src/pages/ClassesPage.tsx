@@ -1,4 +1,4 @@
-import { AlertCircle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Flag, ImageUp, LockKeyhole, RefreshCw, Search, Users } from 'lucide-react'
+import { AlertCircle, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Flag, ImageUp, LockKeyhole, RefreshCw, Search, SlidersHorizontal, Users } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useGuestAccountPrompt } from '../components/auth/GuestAccountPrompt'
@@ -7,16 +7,18 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { LoadingScreen } from '../components/ui/LoadingScreen'
 import { PageHeader } from '../components/ui/PageHeader'
 import { ProfileAvatar } from '../components/ui/ProfileAvatar'
+import { SegmentedControl } from '../components/ui/SegmentedControl'
 import { useAuth } from '../features/auth/AuthProvider'
+import { meetsNow, useLivePeriod } from '../features/bell/useLivePeriod'
 import { useClassSearch, type ClassSearchExecutor } from '../hooks/useClassSearch'
 import { useNoIndex } from '../hooks/useNoIndex'
 import { useSchedule } from '../hooks/useSchedule'
-import { demoEnrollments } from '../lib/demo-data'
+import { demoCatalog, demoEnrollments, demoMembers } from '../lib/demo-data'
 import type { ClassMemberResult, ClassSearchResult, DayType, MeetingSlot, ScheduleEnrollment } from '../lib/domain'
 import { PERIOD_NUMBERS } from '../lib/schedule'
 import { getClassMembers, searchClasses, searchGuestClasses } from '../lib/api/data'
 
-const demoClasses: ClassSearchResult[] = demoEnrollments.map((enrollment, index) => ({ ...enrollment.class, score: 100 - index }))
+const demoClasses: ClassSearchResult[] = [...demoEnrollments.map((enrollment, index) => ({ ...enrollment.class, score: 100 - index })), ...demoCatalog]
 
 interface ClassMeetingView {
   key: string
@@ -260,6 +262,8 @@ interface ClassFiltersProps {
 
 function ClassFilters({ query, dayType, period, setQuery, setDayType, setPeriod }: ClassFiltersProps) {
   const filtered = Boolean(dayType) || Boolean(period)
+  const [open, setOpen] = useState(false)
+  const activeCount = Number(Boolean(dayType)) + Number(Boolean(period))
   return (
     <div className="classes-filters" role="search" aria-label="Find a class">
       <label className="search-input">
@@ -267,7 +271,11 @@ function ClassFilters({ query, dayType, period, setQuery, setDayType, setPeriod 
         <span className="sr-only">Search classes</span>
         <input type="search" placeholder="Course or teacher" value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
-      <div className="classes-filter-row">
+      {/* Phones only: the two filters stay folded until asked for, so classes start near the top. */}
+      <button className="button button-secondary classes-filter-toggle" type="button" aria-expanded={open || filtered} onClick={() => setOpen((current) => !current)}>
+        <SlidersHorizontal aria-hidden="true" />Filters{activeCount > 0 ? <span className="numeric"> {activeCount}</span> : null}
+      </button>
+      <div className={open || filtered ? 'classes-filter-row' : 'classes-filter-row is-folded'}>
         <label className="classes-select">
           <span className="sr-only">Day</span>
           <select value={dayType} onChange={(event) => setDayType(event.target.value as DayType | '')}>
@@ -303,6 +311,7 @@ function ItemMeta({ teacher, facts }: { teacher?: string | null; facts: string[]
 }
 
 function OwnClassList({ views, activeViewKey, onNavigate }: { views: ClassMeetingView[]; activeViewKey?: string; onNavigate: () => void }) {
+  const live = useLivePeriod()
   const groups = useMemo(() => {
     const byPeriod: Array<{ period: number; views: ClassMeetingView[] }> = []
     views.forEach((view) => {
@@ -318,7 +327,7 @@ function OwnClassList({ views, activeViewKey, onNavigate }: { views: ClassMeetin
     <ol className="classes-periods">
       {groups.map((group) => (
         <li className="classes-period" key={group.period}>
-          <span className="period-numeral"><span className="sr-only">Period </span>{group.period || '–'}</span>
+          <span className={group.views.some((view) => meetsNow(live, view.result)) ? 'period-numeral is-now' : 'period-numeral'}><span className="sr-only">Period </span>{group.period || '–'}</span>
           <ul className="classes-period-items">
             {group.views.map((view) => {
               const { result } = view
@@ -449,19 +458,27 @@ interface ClassDetailProps {
 function ClassDetail({ selected, meetingViews, headingRef, owned = false, reportLink, children }: ClassDetailProps) {
   const { result } = selected
   const teacher = isPlaceholderTeacher(result.teacher_last_name) ? null : result.teacher_last_name
+  const live = useLivePeriod()
+  const inSession = live !== null && meetsNow(live, result)
+  const periods = uniquePeriods(result)
+  const mark = inSession ? live.period : periods[0]
   return (
     <article className="classes-detail-body" aria-labelledby="classes-detail-title">
       <div className="classes-detail-bar">
         <Link className="back-link classes-detail-back" to="/classes"><ChevronLeft aria-hidden="true" />All classes</Link>
       </div>
       <header className="classes-detail-header">
-        <h2 id="classes-detail-title" ref={headingRef} tabIndex={-1}>{result.course_name}</h2>
-        {teacher || owned ? (
-          <div className="classes-detail-meta">
-            {teacher ? <span>{teacher}</span> : null}
-            {owned ? <span className="badge badge-gold">On your schedule</span> : null}
-          </div>
-        ) : null}
+        {mark ? <span className={inSession ? 'classes-detail-mark is-now' : 'classes-detail-mark'} aria-hidden="true">{mark}</span> : null}
+        <div>
+          <h2 id="classes-detail-title" ref={headingRef} tabIndex={-1}>{result.course_name}</h2>
+          {teacher || owned || inSession ? (
+            <div className="classes-detail-meta">
+              {teacher ? <span>{teacher}</span> : null}
+              {inSession ? <span className="classes-detail-now">In session until {live.endsAt}</span> : null}
+              {owned ? <span className="sr-only">On your schedule</span> : null}
+            </div>
+          ) : null}
+        </div>
       </header>
       <ClassMeetingSwitch selected={selected} views={meetingViews} />
       <dl className="facts classes-facts">
@@ -553,6 +570,7 @@ function AuthenticatedClassesPage() {
   const [membersLoading, setMembersLoading] = useState(false)
   const [memberError, setMemberError] = useState<string | null>(null)
   const [rosterAttempt, setRosterAttempt] = useState(0)
+  const [phoneList, setPhoneList] = useState<'own' | 'other'>('own')
   const headingRef = useRef<HTMLHeadingElement | null>(null)
   const listScroll = useRef<number | null>(null)
   const executeSearch = useMemo<ClassSearchExecutor>(() => isDemo
@@ -592,6 +610,12 @@ function AuthenticatedClassesPage() {
   const selectedMeetingPeriod = selected?.meeting?.period_number
   const rememberScroll = () => { listScroll.current = window.scrollY }
 
+  // Going back from a class returns to the list it is in, however it was opened.
+  const selectedKey = selected?.key
+  useEffect(() => {
+    if (selectedKey) setPhoneList(selectedIsOwned ? 'own' : 'other')
+  }, [selectedIsOwned, selectedKey])
+
   useEffect(() => {
     let active = true
     setMembers([])
@@ -599,10 +623,7 @@ function AuthenticatedClassesPage() {
     setMemberError(null)
     if (!selectedClassId || !hasSchedule) return () => { active = false }
     if (isDemo) {
-      setMembers([
-        { student_id: 'a', full_name: 'Alex Morgan', grade: 11, privacy_setting: 'school', can_view_schedule: true },
-        { student_id: 'b', full_name: 'Taylor Reed', grade: 11, privacy_setting: 'classmates', can_view_schedule: true },
-      ])
+      setMembers(demoMembers)
       return () => { active = false }
     }
     setMembersLoading(true)
@@ -618,23 +639,22 @@ function AuthenticatedClassesPage() {
 
   if (schedule.loading) return <LoadingScreen label="Loading your classes…" />
 
+  // Phones show one list at a time. A search or filter looks through both, so no match can hide.
+  const splitLists = hasSchedule && !query.trim() && !dayType && !period
   const reportState = selected ? { reportedClass: selected.result } : undefined
 
   return (
     <ClassesLayout
-      selectedKey={selected?.key}
+      selectedKey={selectedKey}
       headingRef={headingRef}
       listScroll={listScroll}
-      header={<PageHeader
-        title="Classes"
-        description="See who’s in your classes and browse every other class."
-        actions={<Link className="button button-secondary" to="/report" state={reportState}><Flag aria-hidden="true" />{selected ? 'Report this class' : 'Report class info'}</Link>}
-      />}
+      header={<PageHeader title="Classes" description="Open a class to see who’s in it." />}
       master={<>
         <ClassFilters dayType={dayType} period={period} query={query} setDayType={setDayType} setPeriod={setPeriod} setQuery={setQuery} />
         {searchError ? <p className="form-error" role="alert"><AlertCircle aria-hidden="true" />{searchError}</p> : null}
+        {splitLists ? <SegmentedControl className="classes-list-switch" label="Classes shown" value={phoneList} onChange={setPhoneList} options={[{ value: 'own', label: 'Your classes' }, { value: 'other', label: 'Other classes' }]} /> : null}
         {hasSchedule ? (
-          <section className="section classes-group" aria-labelledby="classes-own-title">
+          <section className={splitLists && phoneList !== 'own' ? 'section classes-group is-phone-hidden' : 'section classes-group'} aria-labelledby="classes-own-title">
             <div className="section-header">
               <h2 id="classes-own-title">Your classes</h2>
               <span className="section-count">{ownViews.length} {ownViews.length === 1 ? 'class' : 'classes'}</span>
@@ -653,12 +673,9 @@ function AuthenticatedClassesPage() {
             >You have not joined any classes yet. Add your schedule to find and join your classes.</EmptyState>
           </div>
         )}
-        <section className="section classes-group" aria-labelledby="classes-other-title">
+        <section className={splitLists && phoneList !== 'other' ? 'section classes-group is-phone-hidden' : 'section classes-group'} aria-labelledby="classes-other-title">
           <div className="section-header">
-            <div>
-              <h2 id="classes-other-title">Other classes</h2>
-              <p>Classes that aren’t on your schedule</p>
-            </div>
+            <h2 id="classes-other-title">Other classes</h2>
             {!loading ? <span className="section-count">{courseCount(otherViews)}</span> : null}
           </div>
           {loading && otherViews.length === 0 ? <p className="classes-searching">Searching…</p> : <GroupedClassList activeViewKey={selected?.key} views={otherViews} onNavigate={rememberScroll} />}
@@ -666,6 +683,7 @@ function AuthenticatedClassesPage() {
             ? <p className="empty-inline">{query.trim() || dayType || period ? 'No other classes match. Try another course or teacher, or clear the filters.' : 'Every class in the catalog is already on your schedule.'}</p>
             : null}
         </section>
+        <Link className="text-button classes-report" to="/report"><Flag aria-hidden="true" />Report class info</Link>
       </>}
       detail={selected ? <ClassDetail
         selected={selected}

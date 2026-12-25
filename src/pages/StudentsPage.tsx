@@ -8,6 +8,7 @@ import { ProfileAvatar } from '../components/ui/ProfileAvatar'
 import { SegmentedControl } from '../components/ui/SegmentedControl'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthProvider'
+import { demoMembers } from '../lib/demo-data'
 import type { ClassmateResult, ReportableUser, StudentDirectoryResult } from '../lib/domain'
 import {
   allowScheduleAccess,
@@ -19,16 +20,22 @@ import {
   searchStudentDirectory,
 } from '../lib/api/data'
 
-const demoClassmates: ClassmateResult[] = [
-  { student_id: '40000000-0000-4000-8000-000000000001', full_name: 'Alex Morgan', grade: 11, privacy_setting: 'classmates', shared_course_names: ['AP Language', 'Academic Chemistry', 'Honors Algebra 2'], can_view_schedule: true },
-  { student_id: '40000000-0000-4000-8000-000000000003', full_name: 'Sam Rivera', grade: 10, privacy_setting: 'school', shared_course_names: ['Academic Chemistry'], can_view_schedule: true },
-]
+const demoClassmates: ClassmateResult[] = demoMembers.map((member, index) => ({
+  student_id: member.student_id,
+  full_name: member.full_name,
+  grade: member.grade,
+  privacy_setting: member.privacy_setting,
+  shared_course_names: [['AP Language', 'Academic Chemistry', 'Honors Algebra 2'], ['Honors Algebra 2', 'Wind Ensemble'], ['Academic Chemistry', 'Honors Spanish 3'], ['AP US History'], ['Academic Chemistry'], ['Honors Algebra 2', 'Lunch'], ['Physical Education']][index],
+  can_view_schedule: member.can_view_schedule,
+}))
 
-const demoStudents: StudentDirectoryResult[] = [
-  { student_id: '40000000-0000-4000-8000-000000000001', full_name: 'Alex Morgan', grade: 11, privacy_setting: 'school', shared_class_count: 3, can_view_schedule: true, they_can_view_yours: 'shared_class', you_can_view_theirs: 'everyone_allowed', outgoing_request_pending: false },
-  { student_id: '40000000-0000-4000-8000-000000000002', full_name: 'Sam Rivera', grade: 10, privacy_setting: 'classmates', shared_class_count: 1, can_view_schedule: true, they_can_view_yours: 'approved_by_you', you_can_view_theirs: 'shared_class', outgoing_request_pending: false },
-  { student_id: '40000000-0000-4000-8000-000000000003', full_name: 'Casey', grade: 12, privacy_setting: 'private', shared_class_count: 0, can_view_schedule: false, they_can_view_yours: 'no_access', you_can_view_theirs: 'private', outgoing_request_pending: false },
-]
+const demoStudents: StudentDirectoryResult[] = demoMembers.map((member, index) => ({
+  ...member,
+  shared_class_count: demoClassmates[index].shared_course_names.length,
+  they_can_view_yours: index === 4 ? 'approved_by_you' : 'shared_class',
+  you_can_view_theirs: member.can_view_schedule ? index === 0 ? 'everyone_allowed' : 'shared_class' : 'private',
+  outgoing_request_pending: false,
+}))
 
 type AccessValue = StudentDirectoryResult['they_can_view_yours'] | StudentDirectoryResult['you_can_view_theirs']
 
@@ -74,7 +81,7 @@ function StudentBrowser() {
 
   return (
     <div className="page students-page">
-      <PageHeader title="Students" description="Find classmates and see the schedules other students share with you." />
+      <PageHeader title="Students" description="See who shares your classes and open the schedules they share." />
       <div className="students-browser">
         <SegmentedControl
           className="students-switch"
@@ -159,10 +166,10 @@ function ClassmatesList() {
                 {classmate.can_view_schedule
                   ? <Link
                     viewTransition
-                    className="button button-secondary"
+                    className="students-open"
                     to={`/students/${classmate.student_id}`}
                     state={{ reportedUser: { student_id: classmate.student_id, full_name: classmate.full_name, grade: classmate.grade } } satisfies StudentNavigationState}
-                  >View schedule</Link>
+                  >View schedule<ChevronRight aria-hidden="true" /></Link>
                   : <span className="students-private"><LockKeyhole aria-hidden="true" />Shared classes only</span>}
               </div>
             </li>

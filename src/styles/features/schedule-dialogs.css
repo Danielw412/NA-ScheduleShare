@@ -11,25 +11,18 @@
   max-width: var(--reading-width);
 }
 
-/* Dialogs sit on --paper-raised, where the default --chalk numeral fill
-   disappears in the dark theme; use the stronger sunken fill instead. */
-.add-class-dialog .period-numeral:not(.is-muted),
-.schedule-import-dialog .period-numeral:not(.is-muted) {
-  background: var(--chalk-strong);
-}
-
 /* ======================================================================
    Add a class
    ====================================================================== */
 .add-class-title {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  align-items: baseline;
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .add-class-title .period-numeral {
-  margin-top: -6px;
+  display: none;
 }
 
 .add-class-search input {
@@ -61,24 +54,22 @@
 }
 
 /* The scroller is bounded so the attendance step and the create option stay
-   reachable; its border marks the scroll edge. */
+   reachable. */
 .add-class-result-list {
   display: grid;
   max-height: min(328px, 40dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  background: var(--paper);
+  border-top: 1px solid var(--line);
 }
 
 .add-class-result {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(0, 1fr) 20px;
   align-items: center;
-  gap: var(--space-4);
-  min-height: 64px;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  min-height: 60px;
+  padding: var(--space-2) var(--space-1) var(--space-2) 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   font-size: var(--text-md);
@@ -103,12 +94,8 @@
 }
 
 .add-class-result.is-selected {
-  background: var(--gold-wash);
-}
-
-.add-class-result.is-selected .period-numeral {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--chalk);
+  box-shadow: -12px 0 0 var(--chalk), 12px 0 0 var(--chalk);
 }
 
 .add-class-result-main {
@@ -139,8 +126,18 @@
   font-size: var(--text-sm);
 }
 
+/* Every result meets in the chosen period, which the dialog already names. */
+.add-class-result .period-numeral {
+  display: none;
+}
+
 .add-class-result-facts .chip {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
   color: var(--slate);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
 .add-class-results-loading {
@@ -194,9 +191,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-  padding-top: var(--space-5);
+  gap: 0 var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--line);
+}
+
+.add-class-create-prompt .text-button {
+  padding: 0;
 }
 
 .add-class-create-prompt p {
@@ -209,11 +210,13 @@
   flex: 1 1 0;
   min-width: 0;
   margin-right: auto;
-  overflow: hidden;
   color: var(--slate);
   font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.add-class-footer-effect {
+  display: block;
 }
 
 .add-class-footer-summary strong {
@@ -289,7 +292,7 @@
 
 .add-class-course-option.is-selected,
 .schedule-import-course-option.is-selected {
-  background: var(--gold-wash);
+  background: var(--chalk);
   font-weight: 600;
 }
 
@@ -297,7 +300,7 @@
 .schedule-import-course-option svg {
   width: 18px;
   height: 18px;
-  color: var(--gold-ink);
+  color: var(--ink);
 }
 
 .add-class-course-status,
@@ -327,8 +330,8 @@
 }
 
 .add-class-confirm:has(input:checked) {
-  border-color: var(--gold-strong);
-  background: var(--gold-wash);
+  border-color: var(--ink);
+  background: var(--chalk);
 }
 
 .add-class-when {
@@ -346,7 +349,7 @@
   display: none;
 }
 
-/* Onboarding steps: a short rule per step; gold marks where you are now. */
+/* Onboarding steps: a short rule per step; the dark one is where you are. */
 .schedule-import-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -374,7 +377,7 @@
 }
 
 .schedule-import-steps li[aria-current="step"]::before {
-  background: var(--gold);
+  background: var(--ink);
 }
 
 /* Drop zone */
@@ -393,8 +396,8 @@
 
 .schedule-import-drop.is-dragging {
   border-style: solid;
-  border-color: var(--gold-strong);
-  background: var(--gold-wash);
+  border-color: var(--ink);
+  background: var(--chalk);
 }
 
 .schedule-import-drop-icon,
@@ -830,7 +833,7 @@
 
 .schedule-import-row-toggle {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(0, 1fr) 20px;
   align-items: start;
   gap: var(--space-4);
   width: 100%;
@@ -1130,16 +1133,11 @@
   }
 
   .add-class-result {
-    gap: var(--space-3);
-    padding: var(--space-3);
+    padding: var(--space-2) 0;
   }
 
   .add-class-footer-summary {
-    display: none;
-  }
-
-  .add-class-create-prompt .button {
-    width: 100%;
+    flex-basis: 100%;
   }
 
   .schedule-import-drop {

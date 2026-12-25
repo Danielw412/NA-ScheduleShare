@@ -41,14 +41,14 @@ h4 {
 
 h1 {
   font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  letter-spacing: -0.022em;
 }
 
 h2 {
   font-size: var(--text-lg);
   font-weight: 650;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
 }
 
 h3 {
@@ -129,7 +129,8 @@ hr {
 }
 
 ::selection {
-  background: var(--gold-wash-strong);
+  background: var(--gold);
+  color: var(--on-gold);
 }
 
 :focus {

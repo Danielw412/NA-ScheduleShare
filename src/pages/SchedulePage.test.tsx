@@ -429,7 +429,7 @@ describe('SchedulePage onboarding', () => {
 
     expect(screen.queryByTestId('import-dialog')).not.toBeInTheDocument()
     expect(screen.getByTestId('schedule-grid')).toHaveTextContent('AP Statistics')
-    expect(document.querySelector('.schedule-open-slots-note')).toHaveTextContent('32 open periods across both semesters')
+    expect(document.querySelector('.schedule-open-slots-note')).toHaveTextContent('16 open periods in each semester')
     expect(mocks.gridProps).toHaveBeenLastCalledWith(expect.objectContaining({ readOnly: true }))
     expect(screen.getByRole('heading', { name: 'See who shares classes with you' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'See who shares classes with you' }).closest('section')).toHaveTextContent('4 students share at least one class with you')
@@ -445,6 +445,24 @@ describe('SchedulePage onboarding', () => {
     renderPage()
 
     expect(document.querySelector('.schedule-open-slots-note')).toHaveTextContent('18 open periods in Semester 2')
+  })
+
+  it('names the one open period on screen and offers to fill it', async () => {
+    const fullYear = semesterOneSchedule().slice(0, 8).map((enrollment) => ({ ...enrollment, academic_term: 'full_year' as const }))
+    mocks.useSchedule.mockReturnValue({ ...emptySchedule(), enrollments: fullYear })
+    renderPage()
+
+    expect(document.querySelector('.schedule-open-slots-note')).toHaveTextContent('Period 9 is open on A and B days')
+    await userEvent.click(screen.getByRole('button', { name: 'Fill period 9' }))
+    expect(screen.getByTestId('manual-dialog')).toHaveAttribute('data-slot', 'A9')
+  })
+
+  it('keeps counting when the other semester has more open periods', () => {
+    mocks.useSchedule.mockReturnValue({ ...emptySchedule(), enrollments: semesterOneSchedule().slice(0, 8) })
+    renderPage()
+
+    expect(document.querySelector('.schedule-open-slots-note')).toHaveTextContent('20 open periods across both semesters')
+    expect(screen.getByRole('button', { name: 'Fill period 9' })).toBeInTheDocument()
   })
 
   it('automatically saves a guest preview after account onboarding completes', async () => {

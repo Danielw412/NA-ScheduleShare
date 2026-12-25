@@ -87,6 +87,30 @@ describe('ClassesPage organization', () => {
     ])
   })
 
+  it('shows one list at a time on phones until a search or filter needs both', async () => {
+    const user = userEvent.setup()
+    render(<MemoryRouter initialEntries={['/classes']}><ClassesPage /></MemoryRouter>)
+    const own = screen.getByRole('heading', { name: 'Your classes' }).closest('section')
+    const other = screen.getByRole('heading', { name: 'Other classes' }).closest('section')
+    expect(own).not.toHaveClass('is-phone-hidden')
+    expect(other).toHaveClass('is-phone-hidden')
+
+    await user.click(screen.getByRole('radio', { name: 'Other classes' }))
+    expect(own).toHaveClass('is-phone-hidden')
+    expect(other).not.toHaveClass('is-phone-hidden')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search classes' }), 'bio')
+    expect(screen.queryByRole('radiogroup', { name: 'Classes shown' })).not.toBeInTheDocument()
+    expect(own).not.toHaveClass('is-phone-hidden')
+    expect(other).not.toHaveClass('is-phone-hidden')
+  })
+
+  it('returns to the catalog list after a class that is not on the schedule was opened from a link', async () => {
+    render(<MemoryRouter initialEntries={['/classes/class-other']}><Routes><Route path="/classes/:classId" element={<ClassesPage />} /></Routes></MemoryRouter>)
+    expect(await screen.findByRole('heading', { name: 'Other Chemistry', level: 2 })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Other classes' })).toBeChecked()
+  })
+
   it('shows the upload prompt when the student has no classes', () => {
     mocks.useSchedule.mockReturnValue({ loading: false, enrollments: [] })
     render(<MemoryRouter initialEntries={['/classes']}><ClassesPage /></MemoryRouter>)

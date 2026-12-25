@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ScheduleEnrollment } from '../../lib/domain'
 import {
@@ -72,14 +71,23 @@ export function NowBoard({ bell, now, enrollments, nextClass, variant }: NowBoar
     const stripProgress = personal ? personal.progress : progress
     return (
       <Link className={live ? 'now-strip is-live' : 'now-strip'} to="/bell" viewTransition>
-        {copy.mark ? <span className={live ? 'period-numeral is-now' : 'period-numeral'} aria-hidden="true">{copy.mark}</span> : null}
-        <span className="now-strip-text">
-          <strong>{headline}</strong>
-          <small>{detail}</small>
+        <span className="now-strip-now">
+          {copy.mark ? <span className={live ? 'period-numeral is-now' : 'period-numeral'} aria-hidden="true">{copy.mark}</span> : null}
+          <span className="now-strip-text">
+            <strong>{headline}</strong>
+            <small>{detail}</small>
+          </span>
+          {countdown ? <span className="now-strip-count numeric"><span className="sr-only">{`Time ${countdownCaption ?? 'remaining'}: `}</span>{countdown}{countdownCaption ? <small aria-hidden="true">{countdownCaption}</small> : null}</span> : null}
         </span>
-        {countdown ? <span className="now-strip-count numeric"><span className="sr-only">{`Time ${countdownCaption ?? 'remaining'}: `}</span>{countdown}</span> : null}
-        <ChevronRight className="now-strip-chevron" aria-hidden="true" />
         {stripProgress !== null ? <span className="now-strip-progress" aria-hidden="true"><span style={{ inlineSize: `${stripProgress}%` }} /></span> : null}
+        {!personal && showsNextRow && bell.next && bell.day ? (
+          <span className="now-strip-next">
+            <span>Next</span>
+            <strong>{nextCourse && nextCourse !== 'No class' ? nextCourse : blockTitle(bell.next)}</strong>
+            {nextCourse === 'No class' ? <span>No class</span> : null}
+            <span className="now-strip-next-time numeric">{formatEasternTime(blockTimes(bell.day, bell.next).start)}</span>
+          </span>
+        ) : null}
       </Link>
     )
   }
