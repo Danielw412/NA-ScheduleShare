@@ -1,4 +1,4 @@
-import { AlertTriangle, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlertTriangle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { termLabels, type AcademicTerm, type DayType, type ScheduleEnrollment, type SemesterTerm } from '../../lib/domain'
@@ -28,7 +28,11 @@ interface ScheduleGridProps {
   todayDayType?: DayType | null
   /** The class period in session right now (on todayDayType). */
   currentPeriod?: number | null
+  /** When each period starts, from the next school day of each type. */
+  periodStarts?: PeriodStarts
 }
+
+export type PeriodStarts = Record<DayType, Partial<Record<number, string>>>
 
 interface CellMenuState {
   key: string
@@ -100,6 +104,7 @@ export function ScheduleGrid({
   defaultMobileDay,
   todayDayType,
   currentPeriod,
+  periodStarts,
 }: ScheduleGridProps) {
   // Only clashes in the semester on screen; matches the page's conflict notice.
   const conflicts = conflictsInTerm(enrollments, selectedTerm)
@@ -231,7 +236,14 @@ export function ScheduleGrid({
                 <div className="schedule-period" role="rowheader" data-period={period} style={{ gridRow: period + 1 }}>
                   <span className="sr-only">Period </span>
                   <span className={isNowRow ? 'period-numeral is-now' : 'period-numeral'}>{period}</span>
+                  {/* The first column of numbers serves A days side by side, and whichever day is shown on a phone. */}
+                  {DAYS.map((day) => periodStarts?.[day][period] ? <span className="schedule-period-time" data-day={day} key={day}><span className="sr-only">, starts at </span>{periodStarts[day][period]}</span> : null)}
                 </div>
+                {/* Side by side, each day carries its own numbers; the row header above already names the period. */}
+                <span className="schedule-period is-repeat" aria-hidden="true" data-period={period} style={{ gridRow: period + 1 }}>
+                  <span className={isNowRow ? 'period-numeral is-now' : 'period-numeral'}>{period}</span>
+                  {periodStarts?.B[period] ? <span className="schedule-period-time">{periodStarts.B[period]}</span> : null}
+                </span>
                 {DAYS.map((dayType) => {
                   const cell = columns[dayType][periodIndex]
                   const enrollment = cell.enrollment
@@ -332,7 +344,7 @@ export function ScheduleGrid({
                           type="button"
                           onClick={(event) => toggleMenu(event, enrollment, dayType, period)}
                         >
-                          <MoreHorizontal aria-hidden="true" />
+                          <Pencil aria-hidden="true" />
                         </button>
                       ) : null}
                     </div>

@@ -51,6 +51,15 @@ afterEach(() => {
 })
 
 describe('BellNowIndicator', () => {
+  it('draws the school day to scale with the current block part filled', () => {
+    vi.setSystemTime(easternLocalTime('2026-08-24', '08:32'))
+    const { container } = renderIndicator('sidebar')
+    const [first, lunch] = [...container.querySelectorAll('.day-line > span')]
+    expect(first).toHaveClass('is-past')
+    expect(lunch).toHaveClass('is-now')
+    expect(lunch.firstElementChild).toHaveStyle({ inlineSize: '50%' })
+  })
+
   it('summarizes the current period for the mobile pill and links to the bell schedule', () => {
     renderIndicator('pill')
     const link = screen.getByRole('link', { name: 'Period 1. 20:00 left. Ends at 8:08 AM. Open bell schedule' })

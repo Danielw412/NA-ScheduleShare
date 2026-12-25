@@ -50,7 +50,6 @@ export function BellPage() {
     <div className="page bell-page">
       <PageHeader
         title="Bell schedule"
-        description={user ? 'Bell times for the school days ahead, with your class in each period.' : 'Bell times for the school days ahead.'}
         actions={campusControl}
       />
 

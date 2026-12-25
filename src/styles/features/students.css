@@ -68,8 +68,8 @@
     "avatar identity action"
     ". classes classes";
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-4) 0;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
 }
 
 .students-row > .avatar {
@@ -80,9 +80,29 @@
   grid-area: identity;
 }
 
+/* Shared classes read as a sentence, not a row of pills. */
 .students-row > .students-row-classes {
+  display: block;
   grid-area: classes;
+  color: var(--slate);
+  font-size: var(--text-sm);
+  line-height: 1.4;
   list-style: none;
+}
+
+.students-row-classes .chip {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.students-row-classes .chip:not(:last-child)::after {
+  content: ", ";
 }
 
 .students-row > .students-row-actions {
@@ -122,6 +142,39 @@
   justify-content: flex-end;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/* Names are the content; the way in stays quiet and covers the whole row. */
+.students-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--slate);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.students-open svg {
+  width: 18px;
+  height: 18px;
+}
+
+.students-row:has(.students-open) {
+  position: relative;
+}
+
+.students-open::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.students-row:has(.students-open):hover .students-identity-text strong {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 .students-private {
@@ -267,8 +320,7 @@ a.students-identity:hover strong {
 }
 
 .students-filter-toggle.is-open {
-  border-color: var(--ink);
-  background: var(--chalk);
+  background: var(--chalk-strong);
 }
 
 .students-filter-count {
@@ -288,9 +340,6 @@ a.students-identity:hover strong {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-panel);
-  background: var(--chalk);
 }
 
 .students-filter-panel[hidden] {
@@ -311,9 +360,9 @@ a.students-identity:hover strong {
   min-height: 44px;
   max-width: 100%;
   padding: 0 var(--space-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background: var(--paper);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--chalk);
   color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -321,7 +370,7 @@ a.students-identity:hover strong {
 }
 
 .students-filter-chip:hover {
-  border-color: var(--ink);
+  background: var(--chalk-strong);
 }
 
 .students-filter-chip svg {
@@ -414,8 +463,8 @@ a.students-identity:hover strong {
 
 /* ---------- A student's schedule ---------- */
 .students-detail-title {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  align-items: center;
   gap: var(--space-4);
   min-width: 0;
 }
@@ -426,13 +475,20 @@ a.students-identity:hover strong {
 }
 
 .students-detail-avatar {
-  width: 64px;
-  height: 64px;
-  font-size: var(--text-xl);
+  width: 48px;
+  height: 48px;
+  font-size: var(--text-md);
 }
 
 .students-detail-header {
+  flex-wrap: nowrap;
   align-items: flex-end;
+}
+
+/* The grade lines up under the name, not under the picture. */
+.students-detail-header .page-header-text > p {
+  margin-top: calc(-1 * var(--space-3));
+  padding-left: calc(48px + var(--space-4));
 }
 
 .students-report-link {
@@ -474,18 +530,12 @@ a.students-identity:hover strong {
 }
 
 .students-locked-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-control);
-  background: var(--chalk);
-  color: var(--ink-soft);
+  color: var(--slate);
 }
 
 .students-locked-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
 }
 
 .students-locked-text {
@@ -505,14 +555,17 @@ a.students-identity:hover strong {
 }
 
 @media (max-width: 639px) {
-  .students-detail-avatar {
-    width: 56px;
-    height: 56px;
-    font-size: var(--text-lg);
-  }
-
   .students-detail-title {
     gap: var(--space-3);
+    font-size: var(--text-xl);
+  }
+
+  .students-report-link {
+    white-space: nowrap;
+  }
+
+  .students-detail-header .page-header-text > p {
+    padding-left: calc(48px + var(--space-3));
   }
 }
 
@@ -523,8 +576,7 @@ a.students-identity:hover strong {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-8);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
 }
 
 .students-shared-invite > div {

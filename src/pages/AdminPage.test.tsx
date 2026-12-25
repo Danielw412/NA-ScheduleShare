@@ -458,9 +458,9 @@ describe('admin stylesheet', () => {
     expect(getCssDeclarations(adminCss, '.admin-confirm-dialog .dialog-header p')).toMatchObject({ color: 'var(--ink-soft)', 'font-size': 'var(--text-md)' })
   })
 
-  it('pins the phone section tabs under the top bar and uses gold only for the current section', () => {
+  it('pins the phone section tabs under the top bar and marks the current section in ink', () => {
     expect(getCssDeclarations(adminCss, '.admin-nav')).toMatchObject({ position: 'sticky', 'overflow-x': 'auto' })
-    expect(getCssDeclarations(adminCss, '.admin-nav-item[aria-current="page"]::after')).toMatchObject({ background: 'var(--gold)' })
+    expect(getCssDeclarations(adminCss, '.admin-nav-item[aria-current="page"]::after')).toMatchObject({ background: 'var(--ink)' })
     expect(adminCss).not.toMatch(/#[0-9a-f]{3,8}\b/i)
   })
 })

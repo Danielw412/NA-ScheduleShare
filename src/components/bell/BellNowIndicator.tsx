@@ -5,8 +5,24 @@ import { useAuth } from '../../features/auth/AuthProvider'
 import { useBellSchedule } from '../../features/bell/BellScheduleProvider'
 import { useNow } from '../../hooks/useNow'
 import { useSchedule } from '../../hooks/useSchedule'
-import { resolveBellNow } from '../../lib/bellSchedule'
+import { blockTimes, orderedBlocks, resolveBellNow, type BellNow } from '../../lib/bellSchedule'
 import { courseLine, describeBellNow } from './bellCopy'
+
+/** The school day to scale: one segment per bell block, dark once it is over, gold for the one in session. */
+function DayLine({ bell, now }: { bell: BellNow; now: Date }) {
+  if (!bell.day || !bell.isToday) return null
+  const time = now.getTime()
+  return (
+    <span className="day-line" aria-hidden="true">
+      {orderedBlocks(bell.day).map((block) => {
+        const { start, end } = blockTimes(bell.day!, block)
+        const length = end.getTime() - start.getTime()
+        const done = Math.min(1, Math.max(0, (time - start.getTime()) / length))
+        return <span className={done === 1 ? 'is-past' : done > 0 ? 'is-now' : undefined} key={block.position} style={{ flexGrow: length / 60_000 }}>{done > 0 && done < 1 ? <span style={{ inlineSize: `${done * 100}%` }} /> : null}</span>
+      })}
+    </span>
+  )
+}
 
 /**
  * The live bell, always one glance away: a panel at the foot of the desktop
@@ -41,16 +57,17 @@ export function BellNowIndicator({ variant }: { variant: 'sidebar' | 'pill' }) {
 
   const bell = resolveBellNow(now, days)
   const copy = describeBellNow(bell, now, courseLine(bell, user ? enrollments : undefined, 'next'))
+  const currentCourse = courseLine(bell, user ? enrollments : undefined, 'current')
+  const inClass = Boolean(currentCourse) && currentCourse !== 'No class'
   const label = [copy.title, copy.countdown ? `${copy.countdown} ${copy.countdownCaption ?? ''}`.trim() : null, copy.detail, 'Open bell schedule'].filter(Boolean).join('. ')
-  const progress = bell.progressPercent
 
   if (variant === 'pill') {
     if (bell.state === 'none') return null
     return (
       <Link className={copy.live ? 'now-pill is-live' : 'now-pill'} to="/bell" aria-label={label} viewTransition>
         {copy.mark ? <span className="now-pill-mark" aria-hidden="true">{copy.mark}</span> : null}
-        <span className="now-pill-text numeric" aria-hidden="true">{copy.countdown ?? copy.compact}</span>
-        {progress !== null ? <span className="now-pill-progress" aria-hidden="true" style={{ inlineSize: `${progress}%` }} /> : null}
+        <span className="now-pill-text numeric" aria-hidden="true">{copy.countdown ?? copy.compact}{copy.countdown && copy.countdownCaption === 'left' ? <small> left</small> : null}</span>
+        <DayLine bell={bell} now={now} />
       </Link>
     )
   }
@@ -64,12 +81,12 @@ export function BellNowIndicator({ variant }: { variant: 'sidebar' | 'pill' }) {
       <span className="now-widget-title" aria-hidden="true">
         {copy.mark ? <span className={copy.live ? 'period-numeral is-now' : 'period-numeral'}>{copy.mark}</span> : null}
         <span>
-          <strong>{copy.title}</strong>
+          <strong>{inClass ? currentCourse : copy.title}</strong>
           <small>{copy.detail}</small>
         </span>
       </span>
       {copy.countdown ? <span className="now-widget-count numeric" aria-hidden="true">{copy.countdown}<small>{copy.countdownCaption}</small></span> : null}
-      {progress !== null ? <span className="now-widget-progress" aria-hidden="true"><span style={{ inlineSize: `${progress}%` }} /></span> : null}
+      <DayLine bell={bell} now={now} />
     </Link>
   )
 }

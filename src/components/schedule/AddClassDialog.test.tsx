@@ -208,6 +208,7 @@ describe('AddClassDialog semester formats', () => {
     expect(screen.getByRole('radio', { name: /Academic Physics/ }).closest('.add-class-result')).toHaveClass('is-selected')
     expect(screen.getByRole('heading', { name: 'How you attend' })).toBeInTheDocument()
     expect(document.querySelector('.add-class-footer-summary')).toHaveTextContent('Academic Physics with Kim')
+    expect(document.querySelector('.add-class-footer-summary')).toHaveTextContent(/Fills .* days, (both semesters|Semester [12])/)
     await user.click(screen.getByRole('button', { name: 'Add class' }))
 
     await waitFor(() => expect(mocks.enrollInClass).toHaveBeenCalledWith('class-physics', 'full_year', [{ day_type: 'A', period_number: 3 }]))
@@ -678,7 +679,7 @@ describe('AddClassDialog styles', () => {
   })
 
   it('keeps result rows and catalog options at touch size', () => {
-    expect(getCssDeclarations(styles, '.add-class-result')['min-height']).toBe('64px')
+    expect(getCssDeclarations(styles, '.add-class-result')['min-height']).toBe('60px')
     expect(getCssDeclarations(styles, '.add-class-course-option, .schedule-import-course-option')['min-height']).toBe('48px')
   })
 })

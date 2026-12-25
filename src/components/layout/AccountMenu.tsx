@@ -1,4 +1,4 @@
-import { ChevronsUpDown, CircleHelp, Flag, LogOut, ShieldCheck, Sparkles, UserRound } from 'lucide-react'
+import { ChevronsUpDown, CircleHelp, Flag, LogOut, ShieldCheck, Shuffle, Sparkles, UserRound } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthProvider'
@@ -79,6 +79,7 @@ export function AccountMenu({ variant }: { variant: 'sidebar' | 'topbar' }) {
             {user.email ? <small>{user.email}</small> : null}
           </div>
           <nav aria-label="Account">
+            {variant === 'topbar' ? <Link to="/schedule-engine" onClick={() => close()}><Shuffle aria-hidden="true" />Schedule Engine</Link> : null}
             <Link to="/profile" onClick={() => close()}><UserRound aria-hidden="true" />Profile and privacy</Link>
             <Link to="/report" onClick={() => close()}><Flag aria-hidden="true" />Report a problem</Link>
             {isAdmin ? <Link to="/admin" onClick={() => close()}><ShieldCheck aria-hidden="true" />Administration</Link> : null}

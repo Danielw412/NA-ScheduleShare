@@ -19,7 +19,7 @@ export interface BellScheduleContextValue {
   retry: () => void
 }
 
-const BellScheduleContext = createContext<BellScheduleContextValue | null>(null)
+export const BellScheduleContext = createContext<BellScheduleContextValue | null>(null)
 
 function storedGuestCampus(): BellCampus {
   try {

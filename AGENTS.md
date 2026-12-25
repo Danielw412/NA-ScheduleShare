@@ -29,7 +29,7 @@ Start here instead of scanning the whole repo. For normal changes, find the exac
 - Design system (read before UI work): `docs/design/system.md`
 - CSS entry: `src/styles/index.css` → `tokens.css` (light/dark tokens), `base.css`, `components.css` (shared primitives), `shell.css` (sidebar, top bar, tab bar, live bell), `features/<area>.css` (one file per feature area)
 - Shared UI primitives: `src/components/ui/` (`PageHeader`, `Dialog`, `SegmentedControl`, `EmptyState`, `Toast`/`useToast`, `BrandMark`)
-- Live bell data for the whole app: `src/features/bell/BellScheduleProvider.tsx` (`useBellSchedule`), `src/hooks/useNow.ts`; bell UI in `src/components/bell/`
+- Live bell data for the whole app: `src/features/bell/BellScheduleProvider.tsx` (`useBellSchedule`), `src/hooks/useNow.ts`, `src/features/bell/useLivePeriod.ts` (which class is in session now); bell UI in `src/components/bell/`
 - Homepage layout setting (admin-selected `balanced` / `bell_schedule`): `src/features/home/useHomepageLayout.ts`, admin control `src/components/admin/HomepageLayoutPanel.tsx`
 - Logging, error capture, and issue tracking: `src/lib/observability/` (use `createLogger(scope)`; never log names, emails, schedules, or tokens), error boundaries in `src/components/errors/`, admin triage in `src/components/admin/IssuesPanel.tsx`. Full guide: `docs/observability.md`
 - Demo-mode fixtures: `src/lib/demo-data.ts` (local dev runs in demo mode without an API URL; add `?demo=guest` before the `#` to preview the signed-out experience)

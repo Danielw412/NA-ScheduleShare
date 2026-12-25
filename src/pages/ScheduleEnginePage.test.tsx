@@ -830,10 +830,9 @@ describe('ScheduleEnginePage styles', () => {
     })
   })
 
-  it('marks changed periods with the same gold wash the schedule grid uses for changed classes', () => {
+  it('marks changed periods with the same neutral fill the schedule grid uses for changed classes, keeping gold for now', () => {
     expect(getCssDeclarations(engineStyles, '.engine-option-numerals .period-numeral, .engine-change .period-numeral')).toMatchObject({
-      background: 'var(--gold-wash-strong)',
-      color: 'var(--ink)',
+      background: 'var(--chalk)',
     })
   })
 })
